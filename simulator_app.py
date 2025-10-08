@@ -1315,7 +1315,7 @@ class RBankFrame(tk.Frame):
         conductance = 0
         for i, switch in enumerate(self.resistors[f"{phase}"]["switch"]):
             if self.controller.entries["RBank"][phase][f"S-{switch}"].get() == True:
-                conductance = conductance + self.resistors[f"{phase}"]["siemens"][i-1]
+                conductance = conductance + self.resistors[f"{phase}"]["siemens"][i]
         
         try:
             resistance = (1/conductance)*1000
