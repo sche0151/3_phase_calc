@@ -1,0 +1,200 @@
+[
+    {
+        "RL50kA": {
+            "R": {
+                "R1": "2.0",
+                "R2": "2.0",
+                "R3": "1.0",
+                "R4": "1.0",
+                "R5": "1.7",
+                "R6": "1.0"
+            },
+            "W": {
+                "W1": "2.0",
+                "W2": "2.0",
+                "W3": "1.0",
+                "W4": "1.0",
+                "W5": "1.7",
+                "W6": "1.0"
+            },
+            "B": {
+                "B1": "2.0",
+                "B2": "2.0",
+                "B3": "1.0",
+                "B4": "1.0",
+                "B5": "1.7",
+                "B6": "1.0"
+            }
+        },
+        "RL20kA": {
+            "R": {
+                "scalepos": 8,
+                "turns": 7
+            },
+            "W": {
+                "scalepos": 3,
+                "turns": 2
+            },
+            "B": {
+                "scalepos": 0,
+                "turns": 0
+            }
+        },
+        "RL8kA": {
+            "R": {
+                "scalepos": 0,
+                "turns": 0
+            },
+            "W": {
+                "scalepos": 0,
+                "turns": 0
+            },
+            "B": {
+                "scalepos": 0,
+                "turns": 0
+            }
+        },
+        "RLWheel": {
+            "R": {
+                "scalepos": 0,
+                "turns": 0
+            },
+            "W": {
+                "scalepos": 0,
+                "turns": 0
+            },
+            "B": {
+                "scalepos": 0,
+                "turns": 0
+            }
+        },
+        "RLRedInduct": {
+            "R": {
+                "scalepos": 0,
+                "turns": 0
+            },
+            "W": {
+                "scalepos": 3,
+                "turns": 57
+            },
+            "B": {
+                "scalepos": 0,
+                "turns": 0
+            }
+        },
+        "RBank": {
+            "R": {
+                "1": null,
+                "S-1": false,
+                "2": null,
+                "S-2": false,
+                "3": null,
+                "S-3": false,
+                "4": null,
+                "S-4": false,
+                "5": null,
+                "S-5": false,
+                "6": null,
+                "S-6": false,
+                "7": null,
+                "S-7": false,
+                "8": null,
+                "S-8": false,
+                "9": null,
+                "S-9": false,
+                "10": null,
+                "S-10": false,
+                "11": null,
+                "S-11": false
+            },
+            "W": {
+                "1": null,
+                "S-1": false,
+                "2": null,
+                "S-2": false,
+                "3": null,
+                "S-3": true,
+                "4": null,
+                "S-4": false,
+                "5": null,
+                "S-5": false,
+                "6": null,
+                "S-6": false,
+                "7": null,
+                "S-7": false,
+                "8": null,
+                "S-8": false,
+                "9": null,
+                "S-9": false,
+                "10": null,
+                "S-10": false,
+                "11": null,
+                "S-11": false
+            },
+            "B": {
+                "1": null,
+                "S-1": false,
+                "2": null,
+                "S-2": false,
+                "3": null,
+                "S-3": true,
+                "4": null,
+                "S-4": true,
+                "5": null,
+                "S-5": false,
+                "6": null,
+                "S-6": true,
+                "7": null,
+                "S-7": false,
+                "8": null,
+                "S-8": true,
+                "9": null,
+                "S-9": false,
+                "10": null,
+                "S-10": false,
+                "11": null,
+                "S-11": true
+            }
+        },
+        "RLTower": {
+            "R": {
+                "R1": "2.65",
+                "R2": "2.29"
+            },
+            "W": {
+                "W1": "2.65",
+                "W2": "2.29"
+            },
+            "B": {
+                "B1": "2.65",
+                "B2": "2.29"
+            }
+        },
+        "RL76MC": {
+            "R": {
+                "R1": "0.9"
+            },
+            "W": {
+                "W1": "0.26"
+            },
+            "B": {
+                "B1": "0.1"
+            }
+        }
+    },
+    {
+        "R": "38 M-C",
+        "W": "38 M-C",
+        "B": "38 M-C"
+    },
+    {
+        "RL50kA": true,
+        "RL20kA": true,
+        "RL8kA": true,
+        "RLWheel": true,
+        "RLRedInduct": true,
+        "RBank": true,
+        "RLTower": true,
+        "RL76MC": false
+    }
+]
