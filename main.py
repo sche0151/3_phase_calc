@@ -143,7 +143,6 @@ class App(tk.Tk):
         try:
             with open(file_path, "r") as f:
                 loaded = json.load(f)
-            # self.restore_values(sim.sliders, loaded[0])
             self.restore_values(sim.entries, loaded[0])
             self.restore_values(sim.radio_vars, loaded[1])
             self.restore_values(sim.enabled, loaded[2])
@@ -156,18 +155,16 @@ class App(tk.Tk):
         for key, val in data.items():
             if key in d:
                 if isinstance(val, dict) and isinstance(d[key], dict):
-                    # print(key)
                     self.restore_values(d[key], val)
                 elif hasattr(d[key], "set"):
-                    # print(key, val)
                     d[key].set(val)
 
     def refresh_all_graphics(self):
         sim = self.frames[simulator]
         for i, phase in enumerate(("R", "W", "B")):
             for name in sim.sliders["RL50kA"][f"{phase}"]:
-                # print(f"{name}")
                 sim.components["RL50kA"].controller_update_slider_from_entry("RL50kA", phase, name)
+                sim.components["RL50kA"].controller_select_combo("RL50kA", phase)
             
             for name in sim.sliders["RLTower"][f"{phase}"]:
                 sim.components["RLTower"].controller_update_slider_from_entry("RLTower", phase, name)
@@ -175,7 +172,27 @@ class App(tk.Tk):
             for name in sim.sliders["RL76MC"][f"{phase}"]:
                 sim.components["RL76MC"].controller_update_slider_from_entry("RL76MC", phase, name)
 
-            
+            sim.components["RL20kA"].update_value_from_scale(
+                sim.entries["RL20kA"][phase]["scalepos"].get(),
+                phase
+            )
+
+            sim.components["RL8kA"].update_value_from_scale(
+                sim.entries["RL8kA"][phase]["scalepos"].get(),
+                phase
+            )
+
+            sim.components["RLRedInduct"].update_value_from_scale(
+                sim.entries["RLRedInduct"][phase]["scalepos"].get(),
+                phase
+            )
+
+            sim.components["RLWheel"].update_value_from_scale(
+                sim.entries["RLWheel"][phase]["scalepos"].get(),
+                phase
+            )
+
+            sim.components["RBank"].calc_impedance(phase)
                     
 
 

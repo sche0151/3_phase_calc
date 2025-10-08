@@ -189,63 +189,6 @@ class simulator(tk.Frame):
     # ------------------------
     # Shared function
     # ------------------------
-    # def calc_impedance(self, comp, phase):
-    #     if comp not in self.entries or phase not in self.entries[comp]:
-    #         return
-
-    #     if phase == "W":
-    #         copperH = 4.3
-    #     else:
-    #         copperH = 4.0
-
-    #     config = self.radio_vars.get(phase, tk.StringVar(value="")).get()
-
-    #     def read_H(name):
-    #         try:
-    #             return float(self.entries[comp][phase][name].get())
-    #         except Exception:
-    #             return 0.0
-
-    #     if comp == "RL50kA":
-    #         if config == "38 M-C":
-    #             H = read_H(f"{phase}1")
-    #             Z = (H - 1.5) * self.monel38 + 1.5 * self.monel52 + (copperH - H) * self.copper
-    #         elif config == "52 M-C":
-    #             H = read_H(f"{phase}3")
-    #             Z = H * self.monel52 + (copperH - H) * self.copper
-    #         elif config == "38 M-M":
-    #             H = read_H(f"{phase}5")
-    #             Z = (H - 1.5) * self.monel38 + 1.5 * self.monel52
-    #         elif config == "52 M-M":
-    #             H = read_H(f"{phase}6")
-    #             Z = H * self.monel52
-    #         else:
-    #             H1 = read_H(f"{phase}1")
-    #             H3 = read_H(f"{phase}3")
-    #             H5 = read_H(f"{phase}5")
-
-    #             if H1 > H5:
-    #                 Z1 = H3 * self.monel52 / 2
-    #                 Z2 = ((1.5 - H3) * self.monel52 + (H5 - 1.5) * self.monel38) / 2
-    #                 Z3 = ((H1 - H3) * self.copper + (H1 - H5) * self.monel38) / 2
-    #                 Z23 = 1 / (1 / Z2 + 1 / Z3)
-    #                 Z = (Z1 + Z23) * 2
-    #             else:
-    #                 Z1 = H3 * self.monel52 / 2
-    #                 Z2 = ((1.5 - H3) * self.monel52 + (H5 - 1.5) * self.monel38) / 2
-    #                 Z3 = (H1 - H3) * self.copper / 2
-    #                 Z4 = (H5 - H1) * self.monel38 / 2
-    #                 Z23 = 1 / (1 / Z2 + 1 / Z3)
-    #                 Z = (Z1 + Z23 + Z4) * 2
-
-    #         rvar = self.output.get(comp, {}).get(phase, {}).get("resistance")
-    #         xvar = self.output.get(comp, {}).get(phase, {}).get("reactance")
-    #         if rvar is not None and xvar is not None:
-    #             rvar.set(round(np.real(Z), 4))
-    #             xvar.set(round(np.imag(Z), 4))
-
-    #     self.calc_total_impedance(phase)
-
     def create_enable(self, comp, frame):
         sel_page = self.pages["Component Selection"]
         self.enabled.setdefault(comp, {})
@@ -297,12 +240,6 @@ class simulator(tk.Frame):
             self.calc_total_impedance(phase)
 
     # Utility conversions
-    # def y_to_height(self, y):
-    #     return 4 - y / 100
-
-    # def height_to_y(self, height):
-    #     return 400 - height * 100
-
     def get_positions(self, comp):
         out = {}
         for phase in ("R", "W", "B"):
@@ -456,7 +393,7 @@ class RL50kAFrame(tk.Frame):
         img = Image.open(resource_path("backgrounds/50kA.png")).resize([300, 400])
         self.bg = ImageTk.PhotoImage(img)
 
-        RL50kA_combos = {
+        self.RL50kA_combos = {
             "38 M-C": ["1", "2"],
             "52 M-C": ["3", "4"],
             "38 M-M": ["5"],
@@ -569,7 +506,7 @@ class RL50kAFrame(tk.Frame):
                                 self.controller_drag_slider(c, p, n, e))
 
             # Radio buttons
-            for combo_name in RL50kA_combos.keys():
+            for combo_name in self.RL50kA_combos.keys():
                 rb = tk.Radiobutton(
                     radio_frame,
                     text=combo_name,
@@ -577,7 +514,7 @@ class RL50kAFrame(tk.Frame):
                     value=combo_name,
                     width=10,
                     anchor="w",
-                    command=lambda c=comp, p=phase: self.controller_select_combo(c, p, RL50kA_combos)
+                    command=lambda c=comp, p=phase: self.controller_select_combo(c, p)
                 )
                 rb.pack(anchor="w", side="top", padx=10, pady=2)
 
@@ -635,12 +572,13 @@ class RL50kAFrame(tk.Frame):
 
             # Default config
             controller.radio_vars[phase].set("38 M-C")
-            self.controller_select_combo(comp, phase, RL50kA_combos)
+            self.controller_select_combo(comp, phase)
 
     # ------------------------
     # Page-level delegated methods (operating against controller storage)
     # ------------------------
-    def controller_select_combo(self, comp, phase, combos):
+    def controller_select_combo(self, comp, phase):
+        combos = self.RL50kA_combos
         selected_combo = self.controller.radio_vars[phase].get()
         active_list = combos.get(selected_combo, [])
         for name, slider in self.controller.sliders[comp][phase].items():
@@ -661,32 +599,34 @@ class RL50kAFrame(tk.Frame):
 
     def controller_drag_slider(self, comp, phase, name, event):
         slider = self.controller.sliders[comp][phase][name]
-        canvas = slider["canvas"]
-        x1, y1, x2, y2 = canvas.coords(slider["id"])
-        height = y2 - y1
+        if slider["active"] == True:
+            canvas = slider["canvas"]
+            x1, y1, x2, y2 = canvas.coords(slider["id"])
+            height = y2 - y1
 
-        min_y = slider["yrange"][0]
-        max_y = slider["yrange"][1]
-        new_y1 = max(min_y, min(event.y, max_y - height))
-        new_y2 = new_y1 + height
+            min_y = slider["yrange"][0]
+            max_y = slider["yrange"][1]
+            new_y1 = max(min_y, min(event.y, max_y - height))
+            new_y2 = new_y1 + height
 
-        # Move the main slider
-        canvas.coords(slider["id"], x1, new_y1, x2, new_y2)
+            # Move the main slider
+            canvas.coords(slider["id"], x1, new_y1, x2, new_y2)
 
-        # If linked, move partner too
-        if name in self.controller.linked_sliders:
-            partner = self.controller.linked_sliders[name]
-            # keep partner's original x positions
-            partner_slider = self.controller.sliders[comp][phase][partner]
-            px1, py1, px2, py2 = partner_slider["pos"]
-            canvas.coords(partner_slider["id"], px1, new_y1, px2, new_y2)
+            # If linked, move partner too
+            if name in self.controller.linked_sliders:
+                partner = self.controller.linked_sliders[name]
+                # keep partner's original x positions
+                partner_slider = self.controller.sliders[comp][phase][partner]
+                px1, py1, px2, py2 = partner_slider["pos"]
+                canvas.coords(partner_slider["id"], px1, new_y1, px2, new_y2)
 
-        # Update entries for this slider (and its linked partner)
-        self.update_entries_from_slider(comp, phase, name)
+            # Update entries for this slider (and its linked partner)
+            self.update_entries_from_slider(comp, phase, name)
+        else:
+            return
 
     def controller_update_slider_from_entry(self, comp, phase, name):
         var = self.controller.entries[comp][phase][name]
-        # print(f"called with {comp}, {phase}, {name}")
         try:
             # user's entry is in "height", convert to y
             new_y1 = int(self.height_to_y(float(var.get())))
@@ -758,7 +698,6 @@ class RL50kAFrame(tk.Frame):
     #  Local calculation methods
     # ------------------------
     def calc_impedance(self, phase):
-        # print("recalculating")
         comp = "RL50kA"
         ctrl = self.controller
 
@@ -850,156 +789,23 @@ class RL20kAFrame(tk.Frame):
             "B": "#606ca6"
         }
         
-        cores = {
-            "R":{
-                "turns": [
-                    0,
-                    0.75,
-                    1.75,
-                    2.75,
-                    3.75,
-                    4.75,
-                    5.75,
-                    6.75,
-                    7.75,
-                    8.75,
-                    9.75,
-                    10.75,
-                    11.75,
-                    12.75
-                ],
-                "R": [
-                    0,
-                    0.1275,
-                    0.2975,
-                    0.4675,
-                    0.6375,
-                    0.8075,
-                    0.9775,
-                    1.1475,
-                    1.3175,
-                    1.4875,
-                    1.6575,
-                    1.8275,
-                    1.9975,
-                    2.1675
-                ],
-                "X": [
-                    0,
-                    0.79,
-                    1.51,
-                    2.82,
-                    4.47,
-                    6.35,
-                    8.36,
-                    10.51,
-                    12.72,
-                    14.92,
-                    17.31,
-                    19.70,
-                    22.21,
-                    24.72
-                ]
+        self.cores = {
+            "R": {
+                "turns": [0, 0.75, 1.75, 2.75, 3.75, 4.75, 5.75, 6.75, 7.75, 8.75, 9.75, 10.75, 11.75, 12.75],
+                "R":     [0, 0.1275, 0.2975, 0.4675, 0.6375, 0.8075, 0.9775, 1.1475, 1.3175, 1.4875, 1.6575, 1.8275, 1.9975, 2.1675],
+                "X":     [0, 0.79,   1.51,   2.82,   4.47,   6.35,   8.36,   10.51,  12.72,  14.92,  17.31,  19.70,  22.21,  24.72],
             },
-            "W":{
-                "turns": [
-                    0,
-                    0.75,
-                    1.75,
-                    2.75,
-                    3.75,
-                    4.75,
-                    5.75,
-                    6.75,
-                    7.75,
-                    8.75,
-                    9.75,
-                    10.75,
-                    11.75,
-                    12.75
-                ],
-                "R": [
-                    0,
-                    0.1275,
-                    0.2975,
-                    0.4675,
-                    0.6375,
-                    0.8075,
-                    0.9775,
-                    1.1475,
-                    1.3175,
-                    1.4875,
-                    1.6575,
-                    1.8275,
-                    1.9975,
-                    2.1675
-                ],
-                "X": [
-                    0,
-                    0.94,
-                    1.91,
-                    3.28,
-                    4.96,
-                    6.83,
-                    8.70,
-                    10.71,
-                    12.95,
-                    15.26,
-                    17.62,
-                    20.12,
-                    22.62,
-                    25.13
-                ]
+
+            "W": {
+                "turns": [0, 0.75, 1.75, 2.75, 3.75, 4.75, 5.75, 6.75, 7.75, 8.75, 9.75, 10.75, 11.75, 12.75],
+                "R":     [0, 0.1275, 0.2975, 0.4675, 0.6375, 0.8075, 0.9775, 1.1475, 1.3175, 1.4875, 1.6575, 1.8275, 1.9975, 2.1675],
+                "X":     [0, 0.94,   1.91,   3.28,   4.96,   6.83,   8.70,   10.71,  12.95,  15.26,  17.62,  20.12,  22.62,  25.13],
             },
-            "B":{
-                "turns": [
-                    0,
-                    0.75,
-                    1.75,
-                    2.75,
-                    3.75,
-                    4.75,
-                    5.75,
-                    6.75,
-                    7.75,
-                    8.75,
-                    9.75,
-                    10.75,
-                    11.75,
-                    12.75
-                ],
-                "R": [
-                    0,
-                    0.1275,
-                    0.2975,
-                    0.4675,
-                    0.6375,
-                    0.8075,
-                    0.9775,
-                    1.1475,
-                    1.3175,
-                    1.4875,
-                    1.6575,
-                    1.8275,
-                    1.9975,
-                    2.1675
-                ],
-                "X": [
-                    0,
-                    0.94,
-                    1.91,
-                    3.28,
-                    4.96,
-                    6.83,
-                    8.70,
-                    10.71,
-                    12.95,
-                    15.26,
-                    17.62,
-                    20.12,
-                    22.62,
-                    25.13
-                ]
+
+            "B": {
+                "turns": [0, 0.75, 1.75, 2.75, 3.75, 4.75, 5.75, 6.75, 7.75, 8.75, 9.75, 10.75, 11.75, 12.75],
+                "R":     [0, 0.1275, 0.2975, 0.4675, 0.6375, 0.8075, 0.9775, 1.1475, 1.3175, 1.4875, 1.6575, 1.8275, 1.9975, 2.1675],
+                "X":     [0, 0.94,   1.91,   3.28,   4.96,   6.83,   8.70,   10.71,  12.95,  15.26,  17.62,  20.12,  22.62,  25.13],
             },
         }
 
@@ -1012,7 +818,7 @@ class RL20kAFrame(tk.Frame):
         canvas.pack(side="left")
         canvas.grid_propagate(False)
 
-        for i, phase in enumerate(cores):
+        for i, phase in enumerate(self.cores):
             controller.sliders[comp].setdefault(phase, {})
             controller.output[comp].setdefault(phase, {})
             controller.entries[comp].setdefault(phase, {})
@@ -1032,7 +838,7 @@ class RL20kAFrame(tk.Frame):
             scale = tk.Scale(
                 scale_frame,
                 from_=0,
-                to=len(cores[phase]["turns"])-1,
+                to=len(self.cores[phase]["turns"])-1,
                 orient="vertical",
                 troughcolor=colours[f"{phase}"],
                 length=140,
@@ -1040,7 +846,7 @@ class RL20kAFrame(tk.Frame):
                 sliderlength=20,
                 showvalue=False,
                 variable=scalevar,
-                command=lambda var, p=phase: self.update_value_from_scale(var, p, cores)
+                command=lambda var, p=phase: self.update_value_from_scale(var, p)
             )
             scale.grid(row=0, column=0, columnspan=2, pady=5, sticky="s")
 
@@ -1079,8 +885,8 @@ class RL20kAFrame(tk.Frame):
                                  width=10, state="readonly")
             reactance.grid(row=1, column=1, padx=2, pady=2, sticky="nw")
 
-            resistance_var.set(f"{cores[phase]["R"][int(self.controller.entries["RL20kA"][phase]["turns"].get())]:.2f}")
-            reactance_var.set(f"{cores[phase]["X"][int(self.controller.entries["RL20kA"][phase]["turns"].get())]:.2f}")
+            resistance_var.set(f"{self.cores[phase]["R"][int(self.controller.entries["RL20kA"][phase]["turns"].get())]:.2f}")
+            reactance_var.set(f"{self.cores[phase]["X"][int(self.controller.entries["RL20kA"][phase]["turns"].get())]:.2f}")
 
             controller.output[comp][phase]["resistance"] = resistance_var
             controller.output[comp][phase]["reactance"] = reactance_var
@@ -1088,10 +894,10 @@ class RL20kAFrame(tk.Frame):
     # ------------------------
     # Page-level delegated methods (operating against controller storage)
     # ------------------------
-    def update_value_from_scale(self, val, phase, cores):
-        turns = cores[phase]["turns"][int(val)]
-        r_var = cores[phase]["R"][int(val)]
-        x_var = cores[phase]["X"][int(val)]
+    def update_value_from_scale(self, val, phase):
+        turns = self.cores[phase]["turns"][int(val)]
+        r_var = self.cores[phase]["R"][int(val)]
+        x_var = self.cores[phase]["X"][int(val)]
 
         self.controller.entries["RL20kA"][phase]["turns"].set(turns)
         self.controller.output["RL20kA"][phase]["resistance"].set(f"{r_var:.2f}")
@@ -1126,468 +932,23 @@ class RL8kAFrame(tk.Frame):
             "B": "#606ca6"
         }
         
-        cores = {
-            "R":{
-                "turns": [
-                    0,
-                    1,
-                    2,
-                    3,
-                    4,
-                    5,
-                    6,
-                    7,
-                    8,
-                    9,
-                    10,
-                    11,
-                    12,
-                    13,
-                    14,
-                    15,
-                    16,
-                    17,
-                    18,
-                    19,
-                    20,
-                    21,
-                    22,
-                    23,
-                    24,
-                    25,
-                    26,
-                    27,
-                    28,
-                    29,
-                    30,
-                    31,
-                    32,
-                    33,
-                    34,
-                    35,
-                    36,
-                    37,
-                    38,
-                    39,
-                    40,
-                    41,
-                    42,
-                    43,
-                    44,
-                    45,
-                    46,
-                    47
-                ],
-                "R": [
-                    0.000,
-                    0.485,
-                    0.970,
-                    1.455,
-                    1.940,
-                    2.425,
-                    2.910,
-                    3.395,
-                    3.880,
-                    4.365,
-                    4.850,
-                    5.335,
-                    5.820,
-                    6.305,
-                    6.790,
-                    7.275,
-                    7.760,
-                    8.245,
-                    8.730,
-                    9.215,
-                    9.700,
-                    10.185,
-                    10.670,
-                    11.155,
-                    11.640,
-                    12.125,
-                    12.610,
-                    13.095,
-                    13.580,
-                    14.065,
-                    14.550,
-                    15.035,
-                    15.520,
-                    16.005,
-                    16.490,
-                    16.975,
-                    17.460,
-                    17.945,
-                    18.430,
-                    18.915,
-                    19.400,
-                    19.885,
-                    20.370,
-                    20.855,
-                    21.340,
-                    21.825,
-                    22.310,
-                    22.795
-                ],
-                "X": [
-                    0,
-                    0.75,
-                    2.21,
-                    4.12,
-                    6.70,
-                    9.57,
-                    13.01,
-                    16.60,
-                    20.68,
-                    24.76,
-                    29.44,
-                    33.04,
-                    37.67,
-                    42.55,
-                    47.73,
-                    53.10,
-                    58.60,
-                    64.21,
-                    69.92,
-                    75.64,
-                    81.38,
-                    87.25,
-                    93.25,
-                    99.34,
-                    105.49,
-                    111.94,
-                    116.10,
-                    122.30,
-                    129.04,
-                    136.30,
-                    143.60,
-                    150.91,
-                    158.22,
-                    165.39,
-                    172.56,
-                    179.94,
-                    187.31,
-                    193.91,
-                    201.11,
-                    201.11,
-                    201.11,
-                    201.11,
-                    201.11,
-                    201.11,
-                    201.11,
-                    201.11,
-                    201.11,
-                    201.11
-                ]
+        self.cores = {
+            "R": {
+                "turns": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47],
+                "R":     [0.000, 0.485, 0.970, 1.455, 1.940, 2.425, 2.910, 3.395, 3.880, 4.365, 4.850, 5.335, 5.820, 6.305, 6.790, 7.275, 7.760, 8.245, 8.730, 9.215, 9.700, 10.185, 10.670, 11.155, 11.640, 12.125, 12.610, 13.095, 13.580, 14.065, 14.550, 15.035, 15.520, 16.005, 16.490, 16.975, 17.460, 17.945, 18.430, 18.915, 19.400, 19.885, 20.370, 20.855, 21.340, 21.825, 22.310, 22.795],
+                "X":     [0, 0.75, 2.21, 4.12, 6.70, 9.57, 13.01, 16.60, 20.68, 24.76, 29.44, 33.04, 37.67, 42.55, 47.73, 53.10, 58.60, 64.21, 69.92, 75.64, 81.38, 87.25, 93.25, 99.34, 105.49, 111.94, 116.10, 122.30, 129.04, 136.30, 143.60, 150.91, 158.22, 165.39, 172.56, 179.94, 187.31, 193.91, 201.11, 201.11, 201.11, 201.11, 201.11, 201.11, 201.11, 201.11, 201.11, 201.11],
             },
-            "W":{
-                "turns": [
-                    0,
-                    1,
-                    2,
-                    3,
-                    4,
-                    5,
-                    6,
-                    7,
-                    8,
-                    9,
-                    10,
-                    11,
-                    12,
-                    13,
-                    14,
-                    15,
-                    16,
-                    17,
-                    18,
-                    19,
-                    20,
-                    21,
-                    22,
-                    23,
-                    24,
-                    25,
-                    26,
-                    27,
-                    28,
-                    29,
-                    30,
-                    31,
-                    32,
-                    33,
-                    34,
-                    35,
-                    36,
-                    37,
-                    38,
-                    39,
-                    40,
-                    41,
-                    42,
-                    43,
-                    44,
-                    45,
-                    46,
-                    47,
-                    48,
-                    49
-                ],
-                "R": [
-                    0.00,
-                    0.49,
-                    0.97,
-                    1.46,
-                    1.94,
-                    2.43,
-                    2.91,
-                    3.40,
-                    3.88,
-                    4.37,
-                    4.85,
-                    5.34,
-                    5.82,
-                    6.31,
-                    6.79,
-                    7.28,
-                    7.76,
-                    8.25,
-                    8.73,
-                    9.22,
-                    9.70,
-                    10.19,
-                    10.67,
-                    11.16,
-                    11.64,
-                    12.13,
-                    12.61,
-                    13.10,
-                    13.58,
-                    14.07,
-                    14.55,
-                    15.04,
-                    15.52,
-                    16.01,
-                    16.49,
-                    16.98,
-                    17.46,
-                    17.95,
-                    18.43,
-                    18.92,
-                    19.40,
-                    19.89,
-                    20.37,
-                    20.86,
-                    21.34,
-                    21.83,
-                    22.31,
-                    22.80,
-                    23.28,
-                    23.77
-                ],
-                "X": [
-                    0.00 ,
-                    0.76 ,
-                    2.01 ,
-                    3.71 ,
-                    5.80 ,
-                    8.40 ,
-                    11.48 ,
-                    14.76 ,
-                    18.42 ,
-                    22.33 ,
-                    26.84 ,
-                    31.40 ,
-                    36.08 ,
-                    40.80 ,
-                    45.92 ,
-                    51.40 ,
-                    56.91 ,
-                    62.45 ,
-                    68.05 ,
-                    73.85 ,
-                    79.86 ,
-                    86.10 ,
-                    92.44 ,
-                    98.59 ,
-                    106.17 ,
-                    112.32 ,
-                    112.32 ,
-                    124.61 ,
-                    131.43 ,
-                    137.91 ,
-                    144.39 ,
-                    151.44 ,
-                    158.48 ,
-                    165.13 ,
-                    171.77 ,
-                    176.88 ,
-                    185.99 ,
-                    193.00 ,
-                    200.00 ,
-                    207.16 ,
-                    214.32 ,
-                    221.47 ,
-                    228.61 ,
-                    235.64 ,
-                    242.67 ,
-                    249.54 ,
-                    256.40 ,
-                    262.48 ,
-                    262.48 ,
-                    262.48 
-                ]
+
+            "W": {
+                "turns": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49],
+                "R":     [0.00, 0.49, 0.97, 1.46, 1.94, 2.43, 2.91, 3.40, 3.88, 4.37, 4.85, 5.34, 5.82, 6.31, 6.79, 7.28, 7.76, 8.25, 8.73, 9.22, 9.70, 10.19, 10.67, 11.16, 11.64, 12.13, 12.61, 13.10, 13.58, 14.07, 14.55, 15.04, 15.52, 16.01, 16.49, 16.98, 17.46, 17.95, 18.43, 18.92, 19.40, 19.89, 20.37, 20.86, 21.34, 21.83, 22.31, 22.80, 23.28, 23.77],
+                "X":     [0.00, 0.76, 2.01, 3.71, 5.80, 8.40, 11.48, 14.76, 18.42, 22.33, 26.84, 31.40, 36.08, 40.80, 45.92, 51.40, 56.91, 62.45, 68.05, 73.85, 79.86, 86.10, 92.44, 98.59, 106.17, 112.32, 112.32, 124.61, 131.43, 137.91, 144.39, 151.44, 158.48, 165.13, 171.77, 176.88, 185.99, 193.00, 200.00, 207.16, 214.32, 221.47, 228.61, 235.64, 242.67, 249.54, 256.40, 262.48, 262.48, 262.48],
             },
-            "B":{
-                "turns": [
-                    0,
-                    1,
-                    2,
-                    3,
-                    4,
-                    5,
-                    6,
-                    7,
-                    8,
-                    9,
-                    10,
-                    11,
-                    12,
-                    13,
-                    14,
-                    15,
-                    16,
-                    17,
-                    18,
-                    19,
-                    20,
-                    21,
-                    22,
-                    23,
-                    24,
-                    25,
-                    26,
-                    27,
-                    28,
-                    29,
-                    30,
-                    31,
-                    32,
-                    33,
-                    34,
-                    35,
-                    36,
-                    37,
-                    38,
-                    39,
-                    40,
-                    41,
-                    42,
-                    43,
-                    44,
-                    45,
-                    46,
-                    47
-                ],
-                "R": [
-                    0.00,
-                    0.49,
-                    0.99,
-                    1.48,
-                    1.97,
-                    2.47,
-                    2.96,
-                    3.45,
-                    3.94,
-                    4.44,
-                    4.93,
-                    5.42,
-                    5.92,
-                    6.41,
-                    6.90,
-                    7.40,
-                    7.89,
-                    8.38,
-                    8.87,
-                    9.37,
-                    9.86,
-                    10.35,
-                    10.85,
-                    11.34,
-                    11.83,
-                    12.33,
-                    12.82,
-                    13.31,
-                    13.80,
-                    14.30,
-                    14.79,
-                    15.28,
-                    15.76,
-                    16.27,
-                    16.76,
-                    17.26,
-                    17.75,
-                    18.24,
-                    18.73,
-                    19.23,
-                    19.72,
-                    20.21,
-                    20.71,
-                    21.20,
-                    21.69,
-                    22.19,
-                    22.68,
-                    23.17
-                ],
-                "X": [
-                    0.00 ,
-                    0.88 ,
-                    2.17 ,
-                    4.11 ,
-                    6.25 ,
-                    9.02 ,
-                    12.02 ,
-                    15.59 ,
-                    19.28 ,
-                    23.20 ,
-                    27.52 ,
-                    32.10 ,
-                    36.76 ,
-                    41.70 ,
-                    46.82 ,
-                    52.10 ,
-                    57.50 ,
-                    63.03 ,
-                    68.62 ,
-                    74.50 ,
-                    80.58 ,
-                    86.70 ,
-                    92.95 ,
-                    99.40 ,
-                    105.15 ,
-                    111.60 ,
-                    118.14 ,
-                    124.94 ,
-                    131.76 ,
-                    138.60 ,
-                    145.48 ,
-                    152.40 ,
-                    159.32 ,
-                    166.21 ,
-                    173.09 ,
-                    180.20 ,
-                    187.30 ,
-                    194.22 ,
-                    194.22 ,
-                    208.75 ,
-                    215.82 ,
-                    222.38 ,
-                    228.93 ,
-                    236.19 ,
-                    243.44 ,
-                    250.07 ,
-                    256.70 ,
-                    263.37 
-                ]
+
+            "B": {
+                "turns": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47],
+                "R":     [0.00, 0.49, 0.99, 1.48, 1.97, 2.47, 2.96, 3.45, 3.94, 4.44, 4.93, 5.42, 5.92, 6.41, 6.90, 7.40, 7.89, 8.38, 8.87, 9.37, 9.86, 10.35, 10.85, 11.34, 11.83, 12.33, 12.82, 13.31, 13.80, 14.30, 14.79, 15.28, 15.76, 16.27, 16.76, 17.26, 17.75, 18.24, 18.73, 19.23, 19.72, 20.21, 20.71, 21.20, 21.69, 22.19, 22.68, 23.17],
+                "X":     [0.00, 0.88, 2.17, 4.11, 6.25, 9.02, 12.02, 15.59, 19.28, 23.20, 27.52, 32.10, 36.76, 41.70, 46.82, 52.10, 57.50, 63.03, 68.62, 74.50, 80.58, 86.70, 92.95, 99.40, 105.15, 111.60, 118.14, 124.94, 131.76, 138.60, 145.48, 152.40, 159.32, 166.21, 173.09, 180.20, 187.30, 194.22, 194.22, 208.75, 215.82, 222.38, 228.93, 236.19, 243.44, 250.07, 256.70, 263.37],
             },
         }
 
@@ -1600,7 +961,7 @@ class RL8kAFrame(tk.Frame):
         canvas.pack(side="left")
         canvas.grid_propagate(False)
 
-        for i, phase in enumerate(cores):
+        for i, phase in enumerate(self.cores):
             controller.sliders[comp].setdefault(phase, {})
             controller.output[comp].setdefault(phase, {})
             controller.entries[comp].setdefault(phase, {})
@@ -1620,7 +981,7 @@ class RL8kAFrame(tk.Frame):
             scale = tk.Scale(
                 scale_frame,
                 from_=0,
-                to=len(cores[phase]["turns"])-1,
+                to=len(self.cores[phase]["turns"])-1,
                 orient="vertical",
                 troughcolor=colours[f"{phase}"],
                 length=140,
@@ -1628,7 +989,7 @@ class RL8kAFrame(tk.Frame):
                 sliderlength=20,
                 showvalue=False,
                 variable=scalevar,
-                command=lambda var, p=phase: self.update_value_from_scale(var, p, cores)
+                command=lambda var, p=phase: self.update_value_from_scale(var, p)
             )
             scale.grid(row=0, column=0, columnspan=2, pady=5, sticky="s")
 
@@ -1667,8 +1028,8 @@ class RL8kAFrame(tk.Frame):
                                  width=10, state="readonly")
             reactance.grid(row=1, column=1, padx=2, pady=2, sticky="nw")
 
-            resistance_var.set(f"{cores[phase]["R"][int(self.controller.entries["RL8kA"][phase]["turns"].get())]:.2f}")
-            reactance_var.set(f"{cores[phase]["X"][int(self.controller.entries["RL8kA"][phase]["turns"].get())]:.2f}")
+            resistance_var.set(f"{self.cores[phase]["R"][int(self.controller.entries["RL8kA"][phase]["turns"].get())]:.2f}")
+            reactance_var.set(f"{self.cores[phase]["X"][int(self.controller.entries["RL8kA"][phase]["turns"].get())]:.2f}")
 
             controller.output[comp][phase]["resistance"] = resistance_var
             controller.output[comp][phase]["reactance"] = reactance_var
@@ -1676,10 +1037,10 @@ class RL8kAFrame(tk.Frame):
     # ------------------------
     # Page-level delegated methods (operating against controller storage)
     # ------------------------
-    def update_value_from_scale(self, val, phase, cores):
-        turns = cores[phase]["turns"][int(val)]
-        r_var = cores[phase]["R"][int(val)]
-        x_var = cores[phase]["X"][int(val)]
+    def update_value_from_scale(self, val, phase):
+        turns = self.cores[phase]["turns"][int(val)]
+        r_var = self.cores[phase]["R"][int(val)]
+        x_var = self.cores[phase]["X"][int(val)]
 
         self.controller.entries["RL8kA"][phase]["turns"].set(turns)
         self.controller.output["RL8kA"][phase]["resistance"].set(f"{r_var:.2f}")
@@ -1714,7 +1075,7 @@ class RLRedInductFrame(tk.Frame):
             "B": "#606ca6"
         }
         
-        cores = {
+        self.cores = {
             "R": {
                 "R": [0, 0.028089888, 0.046067416, 0.064044944, 0.1],
                 "X": [0, 88.20224719, 144.6516854, 201.1011236, 314],
@@ -1741,7 +1102,7 @@ class RLRedInductFrame(tk.Frame):
         canvas.pack(side="left")
         canvas.grid_propagate(False)
 
-        for i, phase in enumerate(cores):
+        for i, phase in enumerate(self.cores):
             controller.sliders[comp].setdefault(phase, {})
             controller.output[comp].setdefault(phase, {})
             controller.entries[comp].setdefault(phase, {})
@@ -1761,7 +1122,7 @@ class RLRedInductFrame(tk.Frame):
             scale = tk.Scale(
                 scale_frame,
                 from_=0,
-                to=len(cores[phase]["taps"])-1,
+                to=len(self.cores[phase]["taps"])-1,
                 orient="vertical",
                 troughcolor=colours[f"{phase}"],
                 length=140,
@@ -1769,7 +1130,7 @@ class RLRedInductFrame(tk.Frame):
                 sliderlength=20,
                 showvalue=False,
                 variable=scalevar,
-                command=lambda var, p=phase: self.update_value_from_scale(var, p, cores)
+                command=lambda var, p=phase: self.update_value_from_scale(var, p)
             )
             scale.grid(row=0, column=0, columnspan=2, pady=5, sticky="s")
 
@@ -1808,8 +1169,8 @@ class RLRedInductFrame(tk.Frame):
                                  width=10, state="readonly")
             reactance.grid(row=1, column=1, padx=2, pady=2, sticky="nw")
 
-            resistance_var.set(f"{cores[phase]["R"][int(self.controller.entries["RLRedInduct"][phase]["turns"].get())]:.2f}")
-            reactance_var.set(f"{cores[phase]["X"][int(self.controller.entries["RLRedInduct"][phase]["turns"].get())]:.2f}")
+            resistance_var.set(f"{self.cores[phase]["R"][int(self.controller.entries["RLRedInduct"][phase]["turns"].get())]:.2f}")
+            reactance_var.set(f"{self.cores[phase]["X"][int(self.controller.entries["RLRedInduct"][phase]["turns"].get())]:.2f}")
 
             controller.output[comp][phase]["resistance"] = resistance_var
             controller.output[comp][phase]["reactance"] = reactance_var
@@ -1817,10 +1178,10 @@ class RLRedInductFrame(tk.Frame):
     # ------------------------
     # Page-level delegated methods (operating against controller storage)
     # ------------------------
-    def update_value_from_scale(self, val, phase, cores):
-        turns = cores[phase]["taps"][int(val)]
-        r_var = cores[phase]["R"][int(val)]
-        x_var = cores[phase]["X"][int(val)]
+    def update_value_from_scale(self, val, phase):
+        turns = self.cores[phase]["taps"][int(val)]
+        r_var = self.cores[phase]["R"][int(val)]
+        x_var = self.cores[phase]["X"][int(val)]
 
         self.controller.entries["RLRedInduct"][phase]["turns"].set(turns)
         self.controller.output["RLRedInduct"][phase]["resistance"].set(f"{r_var:.2f}")
@@ -1876,8 +1237,14 @@ class RBankFrame(tk.Frame):
         canvas_frame = tk.Frame(self)
         canvas_frame.pack(side="top", anchor="center")
 
-        canvas = tk.Canvas(canvas_frame, width=280, height=210,
-                            relief=tk.SUNKEN, bd=1, background="white")
+        canvas = tk.Canvas(
+            canvas_frame,
+            width=280,
+            height=210,
+            relief=tk.SUNKEN,
+            bd=1,
+            background="white"
+        )
         canvas.create_image(0, 0, image=self.bg, anchor="nw")
         canvas.pack(side="top")
         canvas.grid_propagate(False)
@@ -1902,14 +1269,13 @@ class RBankFrame(tk.Frame):
                 self.controller.entries[comp][phase].setdefault(switch)
 
                 name=f"S-{switch}"
-                print(name)
 
                 var = tk.BooleanVar()
                 toggle = tk.Checkbutton(
                     switch_frame,
                     variable=var,
                     text=name,
-                    command=lambda p=phase: self.calc_impedance(p, self.resistors),
+                    command=lambda p=phase: self.calc_impedance(p),
                     indicatoron=False,
                     onvalue=True,
                     offvalue=False,
@@ -1948,7 +1314,6 @@ class RBankFrame(tk.Frame):
     def calc_impedance(self, phase):
         conductance = 0
         for i, switch in enumerate(self.resistors[f"{phase}"]["switch"]):
-            # print(i, name)
             if self.controller.entries["RBank"][phase][f"S-{switch}"].get() == True:
                 conductance = conductance + self.resistors[f"{phase}"]["siemens"][i-1]
         
@@ -2430,67 +1795,24 @@ class RLWheelFrame(tk.Frame):
             "W": "#979797",
             "B": "#606ca6"
         }
-        
-        cores = {
-            "R":{
-                "turns": [
-                    0,
-                    1,
-                    2,
-                    3
-                ],
-                "R": [
-                    0,
-                    0.045,
-                    0.091,
-                    0.134
-                ],
-                "X": [
-                    0,
-                    0.134,
-                    0.519,
-                    1.140
-                ]
+
+        self.cores = {
+            "R": {
+                "turns": [0, 1, 2, 3],
+                "R":     [0, 0.045, 0.091, 0.134],
+                "X":     [0, 0.134, 0.519, 1.140],
             },
-            "W":{
-                "turns": [
-                    0,
-                    1,
-                    2,
-                    3
-                ],
-                "R": [
-                    0,
-                    0.045,
-                    0.091,
-                    0.134
-                ],
-                "X": [
-                    0,
-                    0.134,
-                    0.519,
-                    1.140
-                ]
+
+            "W": {
+                "turns": [0, 1, 2, 3],
+                "R":     [0, 0.045, 0.091, 0.134],
+                "X":     [0, 0.134, 0.519, 1.140],
             },
-            "B":{
-                "turns": [
-                    0,
-                    1,
-                    2,
-                    3
-                ],
-                "R": [
-                    0,
-                    0.045,
-                    0.091,
-                    0.134
-                ],
-                "X": [
-                    0,
-                    0.134,
-                    0.519,
-                    1.140
-                ]
+
+            "B": {
+                "turns": [0, 1, 2, 3],
+                "R":     [0, 0.045, 0.091, 0.134],
+                "X":     [0, 0.134, 0.519, 1.140],
             },
         }
 
@@ -2503,7 +1825,7 @@ class RLWheelFrame(tk.Frame):
         canvas.pack(side="left")
         canvas.grid_propagate(False)
 
-        for i, phase in enumerate(cores):
+        for i, phase in enumerate(self.cores):
             controller.sliders[comp].setdefault(phase, {})
             controller.output[comp].setdefault(phase, {})
             controller.entries[comp].setdefault(phase, {})
@@ -2523,7 +1845,7 @@ class RLWheelFrame(tk.Frame):
             scale = tk.Scale(
                 scale_frame,
                 from_=0,
-                to=len(cores[phase]["turns"])-1,
+                to=len(self.cores[phase]["turns"])-1,
                 orient="vertical",
                 troughcolor=colours[f"{phase}"],
                 length=140,
@@ -2531,7 +1853,7 @@ class RLWheelFrame(tk.Frame):
                 sliderlength=20,
                 showvalue=False,
                 variable=scalevar,
-                command=lambda var, p=phase: self.update_value_from_scale(var, p, cores)
+                command=lambda var, p=phase: self.update_value_from_scale(var, p)
             )
             scale.grid(row=0, column=0, columnspan=2, pady=5, sticky="s")
 
@@ -2570,18 +1892,18 @@ class RLWheelFrame(tk.Frame):
                                  width=10, state="readonly")
             reactance.grid(row=1, column=1, padx=2, pady=2, sticky="nw")
 
-            resistance_var.set(f"{cores[phase]["R"][int(self.controller.entries["RLWheel"][phase]["turns"].get())]:.2f}")
-            reactance_var.set(f"{cores[phase]["X"][int(self.controller.entries["RLWheel"][phase]["turns"].get())]:.2f}")
+            resistance_var.set(f"{self.cores[phase]["R"][int(self.controller.entries["RLWheel"][phase]["turns"].get())]:.2f}")
+            reactance_var.set(f"{self.cores[phase]["X"][int(self.controller.entries["RLWheel"][phase]["turns"].get())]:.2f}")
 
             controller.output[comp][phase]["resistance"] = resistance_var
             controller.output[comp][phase]["reactance"] = reactance_var
     # ------------------------
     # Page-level delegated methods (operating against controller storage)
     # ------------------------
-    def update_value_from_scale(self, val, phase, cores):
-        turns = cores[phase]["turns"][int(val)]
-        r_var = cores[phase]["R"][int(val)]
-        x_var = cores[phase]["X"][int(val)]
+    def update_value_from_scale(self, val, phase):
+        turns = self.cores[phase]["turns"][int(val)]
+        r_var = self.cores[phase]["R"][int(val)]
+        x_var = self.cores[phase]["X"][int(val)]
 
         self.controller.entries["RLWheel"][phase]["turns"].set(turns)
         self.controller.output["RLWheel"][phase]["resistance"].set(f"{r_var:.2f}")
