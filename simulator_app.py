@@ -257,15 +257,35 @@ class simulator(tk.Frame):
 # ------------------------
 class SelectionFrame(tk.Frame):
     def __init__(self, parent, controller: simulator):
-        super().__init__(parent)
+        super().__init__(parent, padx=300, pady=50)
         self.parent = parent
         self.controller = controller
 
-        self.check_frame = tk.LabelFrame(self, text="Enable Components")
-        self.check_frame.grid(row=0, column=0, padx=(400,5), pady=100, sticky="we")
+        tips_path = "tips.txt"  # Replace with your file's path
+
+        try:
+            with open(tips_path, 'r') as file:
+                tips = file.read()
+        except FileNotFoundError:
+            print(f"Error: The file '{tips_path}' was not found.")
+        except Exception as e:
+            print(f"An error occurred: {e}")
+
+        self.tips_frame = tk.LabelFrame(self, text="How to use")
+        self.tips_frame.grid(row=0, column=0, rowspan=2, padx=(5,5))
+        tk.Label(
+            self.tips_frame,
+            text=tips,
+            wraplength=300,
+            justify="left",
+            anchor="w"
+        ).grid(row=0, column=0, padx=(5,5))
+
+        self.check_frame = tk.LabelFrame(self, text="Enable components") # this is populated by component classes
+        self.check_frame.grid(row=0, column=1, padx=(5,5))
 
         self.target_frame = tk.LabelFrame(self, text="Target output")
-        self.target_frame.grid(row=0, column=1, padx=(5,400))
+        self.target_frame.grid(row=1, column=1, padx=(5,5))
         
         tk.Label(self.target_frame, text="Red phase").grid(row=0, column=1, padx=2, pady=2)
         tk.Label(self.target_frame, text="White phase").grid(row=0, column=2, padx=2, pady=2)

@@ -1,0 +1,11 @@
+This tool can be used to find the High Power Lab 1 component settings required to reach a given impedance value.
+
+Step 1: In the "Impedance Simulator" screen, adjust the settings to reflect the present positions of the components
+
+Step 2: In the "Impedance Calculator" screen, enter the measured & target values for Phase Current, input Phase Voltage, and load Power Factor.
+    
+Step 3: Calculate the impedance based on measured values and target values. Then calculate the difference between the impedances.
+    
+Step 4: In the "Component Selection" screen, calculate the target total impedance that the components need to provide.
+    
+Step 5: In the "Impedance Simulator" screen, manually adjust the component settings to match the target total impedance.

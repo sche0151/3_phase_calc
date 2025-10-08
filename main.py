@@ -47,7 +47,7 @@ class App(tk.Tk):
                 command=lambda n=F: self.show_frame(n),
                 height=1
             )
-            btn.pack(side="left", padx=2)
+            btn.pack(side="left", padx=(0, 10))
             self.frames_buttons[frame.name] = btn
         
         # save & load buttons
