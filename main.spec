@@ -5,7 +5,7 @@ a = Analysis(
     ['main.py'],
     pathex=[],
     binaries=[],
-    datas=[],
+    datas=[('backgrounds', 'backgrounds'), ('textdata', 'textdata')],
     hiddenimports=[],
     hookspath=[],
     hooksconfig={},

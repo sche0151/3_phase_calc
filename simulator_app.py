@@ -261,7 +261,7 @@ class SelectionFrame(tk.Frame):
         self.parent = parent
         self.controller = controller
 
-        tips_path = "tips.txt"  # Replace with your file's path
+        tips_path = resource_path("textdata/tips.txt")  # Replace with your file's path
 
         try:
             with open(tips_path, 'r') as file:
@@ -421,9 +421,11 @@ class RL50kAFrame(tk.Frame):
             "Bridge": ["1", "2", "3", "4", "5"]
         }
 
-        colours = {"R": ("pink", ""),
-                   "W": ("white", ""),
-                   "B": ("lightblue", "")}
+        colours = {
+            "R": ("pink", ""),
+            "W": ("white", ""),
+            "B": ("lightblue", "")
+        }
 
         positions = [
             (40, 200, 115, 205, 100, 250),

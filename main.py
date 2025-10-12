@@ -57,7 +57,7 @@ class App(tk.Tk):
             command=lambda: self.load_file(),
             height=1,
             width=10
-        ).pack(side="right", padx=(0,10))
+        ).pack(side="left", padx=(0,10))
 
         tk.Button(
             self.top_frame,
@@ -65,7 +65,7 @@ class App(tk.Tk):
             command=lambda: self.save_file(),
             height=1,
             width=10
-        ).pack(side="right", padx=(0,10))
+        ).pack(side="left", padx=(0,10))
 
         # Show the Calculator screen first
         self.show_frame(simulator)
