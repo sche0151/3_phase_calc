@@ -189,23 +189,25 @@ class simulator(tk.Frame):
     # ------------------------
     # Shared function
     # ------------------------
-    def create_enable(self, comp, frame):
+    def create_enable(self, comp, frame, label_side="left", text_side="top"):
         sel_page = self.pages["Component Selection"]
         self.enabled.setdefault(comp, {})
         enable_Var = tk.BooleanVar()
         enable_Var.set(True)
         self.enabled[comp] = enable_Var
         enable_frame = tk.Frame(frame)
-        enable_frame.pack(side="top", pady=2)
+        enable_frame.pack(side=f"{label_side}", pady=2)
+
+        tk.Label(enable_frame,  text="Enable  ").pack(side=f"{text_side}")
 
         tk.Checkbutton(
             enable_frame,
             variable=enable_Var,
-            text="Enable Component",
+            # text="Enable Component",
             onvalue=True,
             offvalue=False,
             command=lambda: self.update_impedance_from_button()
-        ).pack()
+        ).pack(side="top", padx=(20,20))
 
         tk.Checkbutton(
             sel_page.check_frame,
@@ -402,7 +404,7 @@ class RL50kAFrame(tk.Frame):
         self.controller.components[comp] = self
 
         # Register storage for this config
-        controller.create_enable(comp, self)
+        controller.create_enable(comp, self, label_side="top", text_side="right")
         controller.sliders.setdefault(comp, {})
         controller.entries.setdefault(comp, {})
         controller.output.setdefault(comp, {})
@@ -795,7 +797,7 @@ class RL20kAFrame(tk.Frame):
         self.controller.components[comp] = self
 
         # Register storage for this config
-        controller.create_enable(comp, self)
+        controller.create_enable(comp, self, "top", "right")
         controller.sliders.setdefault(comp, {})
         controller.entries.setdefault(comp, {})
         controller.output.setdefault(comp, {})
@@ -938,7 +940,7 @@ class RL8kAFrame(tk.Frame):
         self.controller.components[comp] = self
 
         # Register storage for this config
-        controller.create_enable(comp, self)
+        controller.create_enable(comp, self, "top", "right")
         controller.sliders.setdefault(comp, {})
         controller.entries.setdefault(comp, {})
         controller.output.setdefault(comp, {})
@@ -1081,7 +1083,7 @@ class RLRedInductFrame(tk.Frame):
         self.controller.components[comp] = self
 
         # Register storage for this config
-        controller.create_enable(comp, self)
+        controller.create_enable(comp, self, "top", "right")
         controller.sliders.setdefault(comp, {})
         controller.entries.setdefault(comp, {})
         controller.output.setdefault(comp, {})
@@ -1245,14 +1247,14 @@ class RBankFrame(tk.Frame):
                 "siemens": [0.09172, 0.14868, 0.30817, 0.61728, 1.02669, 1.97394, 4.23729, 8.69565, 19.1939, 32.4675, 60.6061]
             },
             "W": {
-                "switch": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
-                "R": [7.72, 4.827, 2.858, 1.504, 0.949, 0.487, 0.232, 0.112, 0.0552, 0.0284, 0.0141],
-                "siemens": [0.12953, 0.20717, 0.3499, 0.66489, 1.05374, 2.05339, 4.31034, 8.92857, 18.1159, 35.2113, 70.922]
+                "switch": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+                "R": [7.72, 4.827, 2.858, 1.504, 0.949, 0.487, 0.232, 0.112, 0.0552, 0.0284, 0.0141, 0.0141, 0.0141, 0.0141, 0.0141],
+                "siemens": [0.12953, 0.20717, 0.3499, 0.66489, 1.05374, 2.05339, 4.31034, 8.92857, 18.1159, 35.2113, 70.922, 70.922, 70.922, 70.922, 70.922]
             },
             "B": {
-                "switch": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
-                "R": [7.72, 4.827, 3.04, 1.56, 0.974, 0.506, 0.232, 0.119, 0.055, 0.03, 0.0142],
-                "siemens": [0.12953, 0.20717, 0.32895, 0.64103, 1.02669, 1.97628, 4.31034, 8.40336, 18.1818, 33.3333, 70.4225]
+                "switch": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+                "R": [7.72, 4.827, 3.04, 1.56, 0.974, 0.506, 0.232, 0.119, 0.055, 0.03, 0.0142, 0.0141, 0.0141, 0.0141, 0.0141],
+                "siemens": [0.12953, 0.20717, 0.32895, 0.64103, 1.02669, 1.97628, 4.31034, 8.40336, 18.1818, 33.3333, 70.4225, 70.922, 70.922, 70.922, 70.922]
             },
         }
 
@@ -1262,7 +1264,7 @@ class RBankFrame(tk.Frame):
         canvas = tk.Canvas(
             canvas_frame,
             width=280,
-            height=210,
+            height=150,
             relief=tk.SUNKEN,
             bd=1,
             background="white"
@@ -1304,9 +1306,11 @@ class RBankFrame(tk.Frame):
                     relief="raised",
                     bg=colours[f"{phase}"][1],
                     selectcolor=colours[f"{phase}"][0],
-                    width=10
+                    width=10,
+                    height=1,
+                    font=("Courier", 8, "bold")
                 )
-                toggle.pack(side="top", pady=2)
+                toggle.pack(side="top", pady=2, ipady=0)
 
                 var.set(False)
 
@@ -1802,7 +1806,7 @@ class RLWheelFrame(tk.Frame):
         self.controller.components[comp] = self
 
         # Register storage for this config
-        controller.create_enable(comp, self)
+        controller.create_enable(comp, self, "top", "right")
         controller.sliders.setdefault(comp, {})
         controller.entries.setdefault(comp, {})
         controller.output.setdefault(comp, {})
@@ -1939,6 +1943,7 @@ class RLWheelFrame(tk.Frame):
 if __name__ == "__main__":
     root = tk.Tk()
     root.title("Refactored Simulator")
-    app = simulator(root)
+    temp=tk.Tk()
+    app = simulator(root, temp)
     app.pack(fill="both", expand=True)
     root.mainloop()

@@ -3,7 +3,11 @@ from tkinter import filedialog
 from tkinter import messagebox
 from calculator_app import calculator
 from simulator_app import simulator
+from calibration_app import calibrator
+from information_app import informer
 import json
+import pandas as pd
+import openpyxl
 
 class App(tk.Tk):
     def __init__(self):
@@ -33,7 +37,7 @@ class App(tk.Tk):
         self.frames_buttons = {}
 
         # Initialize all screens
-        for F in (simulator, calculator):
+        for F in (calculator, simulator, informer):
             frame = F(container, controller=self)
             self.frames[F] = frame
             # Grid once so Tk remembers row/col/sticky, then hide it.
@@ -53,7 +57,7 @@ class App(tk.Tk):
         # save & load buttons
         tk.Button(
             self.top_frame,
-            text="Load",
+            text="Load Settings",
             command=lambda: self.load_file(),
             height=1,
             width=10
@@ -61,14 +65,21 @@ class App(tk.Tk):
 
         tk.Button(
             self.top_frame,
-            text="Save",
+            text="Save Settings",
             command=lambda: self.save_file(),
             height=1,
             width=10
         ).pack(side="left", padx=(0,10))
 
+        tk.Button(
+            self.top_frame,
+            text="Update Constants",
+            command=lambda: self.load_file(),
+            height=1,
+            width=10
+        ).pack(side="left", padx=(0,10))
         # Show the Calculator screen first
-        self.show_frame(simulator)
+        self.show_frame(calculator)
 
     def show_frame(self, screen):
         # Hide everything so only the active page contributes to requested size
@@ -115,6 +126,27 @@ class App(tk.Tk):
 
         with open(file_path, "w") as f:
             json.dump(output, f, indent=4)
+    
+    def load_file(self):
+        file_path = filedialog.askopenfilename(
+            title="Load Configuration",
+            defaultextension=".xlsx",
+            initialdir="./",
+            filetypes=[("Excel Spreadsheets", "*.xlsx")]
+        )
+
+        if not file_path:
+            return
+        
+        sim = self.frames[simulator]
+
+        try:
+            loaded_vals = pd.read_excel(file_path)
+            self.restore_values(sim.material_vals, loaded_vals)
+            self.refresh_all_graphics()
+            messagebox.showinfo("Success", f"Loaded material values from:\n{file_path}")
+        except Exception as e:
+            messagebox.showerror("Error", f"Failed to load material values:\n{e}")
 
     def extract_values(self, d):
         result = {}
@@ -126,30 +158,6 @@ class App(tk.Tk):
             else:
                 result[key] = val
         return result
-    
-    def load_file(self):
-        file_path = filedialog.askopenfilename(
-            title="Load Configuration",
-            defaultextension=".json",
-            initialdir="./",
-            filetypes=[("JSON files", "*.json")]
-        )
-
-        if not file_path:
-            return
-        
-        sim = self.frames[simulator]
-
-        try:
-            with open(file_path, "r") as f:
-                loaded = json.load(f)
-            self.restore_values(sim.entries, loaded[0])
-            self.restore_values(sim.radio_vars, loaded[1])
-            self.restore_values(sim.enabled, loaded[2])
-            self.refresh_all_graphics()
-            messagebox.showinfo("Success", f"Loaded config from:\n{file_path}")
-        except Exception as e:
-            messagebox.showerror("Error", f"Failed to load config:\n{e}")
 
     def restore_values(self, d, data):
         for key, val in data.items():
