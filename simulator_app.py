@@ -31,7 +31,7 @@ class simulator(tk.Frame):
         self.components = {}
         self.radio_vars = {}
         self.enabled = {}
-        self.target_entries = {}
+        # self.target_entries = {}
 
 
         # Simulation constants
@@ -60,62 +60,62 @@ class simulator(tk.Frame):
         self.nav_frame = nav_frame
         tk.Button(self.nav_frame, text=" ", relief="ridge", state="disabled").pack(side="left", padx=5)
 
-        self.impedance_frame = tk.Frame(self.nav_frame)
-        self.impedance_frame.pack(side="right", padx=20)
+        # self.impedance_frame = tk.Frame(self.nav_frame)
+        # self.impedance_frame.pack(side="right", padx=20)
 
-        self.impedance_frame_top = tk.Frame(self.impedance_frame)
-        self.impedance_frame_top.pack(side="top")
+        # self.impedance_frame_top = tk.Frame(self.impedance_frame)
+        # self.impedance_frame_top.pack(side="top")
 
-        for i, phase in enumerate(("R", "W", "B")):
-            phase_frame = tk.LabelFrame(self.impedance_frame_top, text=f"{phase} phase")
-            phase_frame.pack(side="left", padx=10)
+        # for i, phase in enumerate(("R", "W", "B")):
+        #     phase_frame = tk.LabelFrame(self.impedance_frame_top, text=f"{phase} phase")
+        #     phase_frame.pack(side="left", padx=10)
 
-            tk.Label(phase_frame, text="R (mΩ/m)").grid(row=0, column=0)
-            self.resistance_display = tk.Entry(
-                phase_frame,
-                textvariable=self.controller.total_Z[f"{phase}"]["resistance"],
-                width=8,
-                state="readonly"
-            )
-            self.resistance_display.grid(row=0, column=1)
+        #     tk.Label(phase_frame, text="R (mΩ/m)").grid(row=0, column=0)
+        #     self.resistance_display = tk.Entry(
+        #         phase_frame,
+        #         textvariable=self.controller.total_Z[f"{phase}"]["resistance"],
+        #         width=8,
+        #         state="readonly"
+        #     )
+        #     self.resistance_display.grid(row=0, column=1)
 
-            tk.Label(phase_frame, text="    X (mΩ/m)").grid(row=0, column=2)
-            self.reactance_display = tk.Entry(
-                phase_frame,
-                textvariable=self.controller.total_Z[f"{phase}"]["reactance"],
-                width=8,
-                state="readonly"
-            )
-            self.reactance_display.grid(row=0, column=3)
+        #     tk.Label(phase_frame, text="    X (mΩ/m)").grid(row=0, column=2)
+        #     self.reactance_display = tk.Entry(
+        #         phase_frame,
+        #         textvariable=self.controller.total_Z[f"{phase}"]["reactance"],
+        #         width=8,
+        #         state="readonly"
+        #     )
+        #     self.reactance_display.grid(row=0, column=3)
 
-        self.impedance_frame_bottom = tk.Frame(self.impedance_frame)
-        self.impedance_frame_bottom.pack(side="bottom")
+        # self.impedance_frame_bottom = tk.Frame(self.impedance_frame)
+        # self.impedance_frame_bottom.pack(side="bottom")
 
-        for i, phase in enumerate(("R", "W", "B")):
-            self.target_entries[f"{phase}"] = {}
-            self.target_entries[f"{phase}"]["R"] = tk.StringVar()
-            self.target_entries[f"{phase}"]["X"] = tk.StringVar()
+        # for i, phase in enumerate(("R", "W", "B")):
+        #     self.target_entries[f"{phase}"] = {}
+        #     self.target_entries[f"{phase}"]["R"] = tk.StringVar()
+        #     self.target_entries[f"{phase}"]["X"] = tk.StringVar()
         
-            phase_frame = tk.LabelFrame(self.impedance_frame_bottom, text=f"{phase} phase target")
-            phase_frame.pack(side="left", padx=10)
+        #     phase_frame = tk.LabelFrame(self.impedance_frame_bottom, text=f"{phase} phase target")
+        #     phase_frame.pack(side="left", padx=10)
 
-            tk.Label(phase_frame, text="R (mΩ/m)").grid(row=0, column=0)
-            self.resistance_display = tk.Entry(
-                phase_frame,
-                textvariable=self.target_entries[f"{phase}"]["R"],
-                width=8,
-                state="readonly"
-            )
-            self.resistance_display.grid(row=0, column=1)
+        #     tk.Label(phase_frame, text="R (mΩ/m)").grid(row=0, column=0)
+        #     self.resistance_display = tk.Entry(
+        #         phase_frame,
+        #         textvariable=self.target_entries[f"{phase}"]["R"],
+        #         width=8,
+        #         state="readonly"
+        #     )
+        #     self.resistance_display.grid(row=0, column=1)
 
-            tk.Label(phase_frame, text="    X (mΩ/m)").grid(row=0, column=2)
-            self.reactance_display = tk.Entry(
-                phase_frame,
-                textvariable=self.target_entries[f"{phase}"]["X"],
-                width=8,
-                state="readonly"
-            )
-            self.reactance_display.grid(row=0, column=3)
+        #     tk.Label(phase_frame, text="    X (mΩ/m)").grid(row=0, column=2)
+        #     self.reactance_display = tk.Entry(
+        #         phase_frame,
+        #         textvariable=self.target_entries[f"{phase}"]["X"],
+        #         width=8,
+        #         state="readonly"
+        #     )
+        #     self.reactance_display.grid(row=0, column=3)
 
         # Container for page frames
         self.page_container = tk.Frame(self, bg="blue")
@@ -290,7 +290,7 @@ class SelectionFrame(tk.Frame):
             out_red_resistance = tk.Entry(
                 self.target_frame,
                 width=10,
-                textvariable=controller.target_entries[f"{phase}"]["R"],
+                textvariable=controller.controller.target_entries[f"{phase}"]["R"],
                 state="readonly"
             )
             out_red_resistance.grid(row=row_idx, column=i, padx=5, pady=2)
@@ -298,7 +298,7 @@ class SelectionFrame(tk.Frame):
             out_red_reactance = tk.Entry(
                 self.target_frame,
                 width=10,
-                textvariable=controller.target_entries[f"{phase}"]["X"],
+                textvariable=controller.controller.target_entries[f"{phase}"]["X"],
                 state="readonly"
             )
             out_red_reactance.grid(row=row_idx+1, column=i, padx=5, pady=2)
@@ -323,12 +323,12 @@ class SelectionFrame(tk.Frame):
                 R_old = self.controller.controller.total_Z[f"{phase}"]["resistance"].get()
                 R_diff = float(diff[0][f"{phase_name}"]["R"].get())
                 R_new = R_old + R_diff
-                self.controller.target_entries[f"{phase}"]["R"].set(R_new)
+                self.controller.controller.target_entries[f"{phase}"]["R"].set(R_new)
 
                 X_old = self.controller.controller.total_Z[f"{phase}"]["reactance"].get()
                 X_diff = float(diff[0][f"{phase_name}"]["X"].get())
                 X_new = X_old + X_diff
-                self.controller.target_entries[f"{phase}"]["X"].set(X_new)
+                self.controller.controller.target_entries[f"{phase}"]["X"].set(X_new)
         except:
             messagebox.showerror("Error", "Please perform prerequisite calculations")
 

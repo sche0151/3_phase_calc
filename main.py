@@ -44,6 +44,8 @@ class App(tk.Tk):
                 "reactance": tk.DoubleVar()
             }
         }
+        self.target_entries = {}
+        self.difference_entries = {}
 
         # --- Floating Impedance Display
         self.impedance_window = self.open_secondary_window()
@@ -246,25 +248,25 @@ class App(tk.Tk):
         win.title = "Impedance Values"
         win.transient(self)
 
-        win.target_entries = {}
-
         # “Disable” the Close button: ignore WM_DELETE_WINDOW
-        win.protocol("WM_DELETE_WINDOW", lambda: None)
+        win.protocol("WM_DELETE_WINDOW", self.destroy)
 
         # Disable maximize by removing resizing
         win.resizable(False, False)
 
         win.impedance_frame = tk.Frame(win)
-        win.impedance_frame.pack(side="right", padx=20)
+        win.impedance_frame.pack(side="top", ipadx=20, ipady=20)
+        win.impedance_frame.grid_rowconfigure((0,1,2), weight=1)
+        win.impedance_frame.grid_columnconfigure((0,1,2), weight=1)
 
-        win.impedance_frame_top = tk.Frame(win.impedance_frame)
-        win.impedance_frame_top.pack(side="top")
-
+        # --- impedance values right now ---
         for i, phase in enumerate(("R", "W", "B")):
-            phase_frame = tk.LabelFrame(win.impedance_frame_top, text=f"{phase} phase")
-            phase_frame.pack(side="left", padx=10)
+            phase_frame = tk.LabelFrame(win.impedance_frame, text=f"{phase} phase")
+            phase_frame.grid(row=0, column=i, ipadx=5, ipady=1)
+            phase_frame.grid_rowconfigure((0,1,2,3), weight=1)
+            phase_frame.grid_columnconfigure((0,1,2,3), weight=1)
 
-            tk.Label(phase_frame, text="R (mΩ/m)").grid(row=0, column=0)
+            tk.Label(phase_frame, text="R (mΩ)").grid(row=0, column=0)
             win.resistance_display = tk.Entry(
                 phase_frame,
                 textvariable=self.total_Z[f"{phase}"]["resistance"],
@@ -273,7 +275,7 @@ class App(tk.Tk):
             )
             win.resistance_display.grid(row=0, column=1)
 
-            tk.Label(phase_frame, text="    X (mΩ/m)").grid(row=0, column=2)
+            tk.Label(phase_frame, text="    X (mΩ)").grid(row=0, column=2)
             win.reactance_display = tk.Entry(
                 phase_frame,
                 textvariable=self.total_Z[f"{phase}"]["reactance"],
@@ -282,30 +284,59 @@ class App(tk.Tk):
             )
             win.reactance_display.grid(row=0, column=3)
 
-        win.impedance_frame_bottom = tk.Frame(win.impedance_frame)
-        win.impedance_frame_bottom.pack(side="bottom")
-
+        # --- difference in impedance values ---
         for i, phase in enumerate(("R", "W", "B")):
-            win.target_entries[f"{phase}"] = {}
-            win.target_entries[f"{phase}"]["R"] = tk.StringVar()
-            win.target_entries[f"{phase}"]["X"] = tk.StringVar()
+            self.difference_entries[f"{phase}"] = {}
+            self.difference_entries[f"{phase}"]["R"] = tk.StringVar()
+            self.difference_entries[f"{phase}"]["X"] = tk.StringVar()
         
-            phase_frame = tk.LabelFrame(win.impedance_frame_bottom, text=f"{phase} phase target")
-            phase_frame.pack(side="left", padx=10)
+            phase_frame = tk.LabelFrame(win.impedance_frame, text=f"{phase} phase diff")
+            phase_frame.grid(row=1, column=i, ipadx=5, ipady=1)
+            phase_frame.grid_rowconfigure((0,1,2,3), weight=1)
+            phase_frame.grid_columnconfigure((0,1,2,3), weight=1)
 
-            tk.Label(phase_frame, text="R (mΩ/m)").grid(row=0, column=0)
+            tk.Label(phase_frame, text="R (mΩ)").grid(row=0, column=0)
             win.resistance_display = tk.Entry(
                 phase_frame,
-                textvariable=win.target_entries[f"{phase}"]["R"],
+                textvariable=self.difference_entries[f"{phase}"]["R"],
                 width=8,
                 state="readonly"
             )
             win.resistance_display.grid(row=0, column=1)
 
-            tk.Label(phase_frame, text="    X (mΩ/m)").grid(row=0, column=2)
+            tk.Label(phase_frame, text="    X (mΩ)").grid(row=0, column=2)
             win.reactance_display = tk.Entry(
                 phase_frame,
-                textvariable=win.target_entries[f"{phase}"]["X"],
+                textvariable=self.difference_entries[f"{phase}"]["X"],
+                width=8,
+                state="readonly"
+            )
+            win.reactance_display.grid(row=0, column=3)
+
+        # --- target impedance values ---
+        for i, phase in enumerate(("R", "W", "B")):
+            self.target_entries[f"{phase}"] = {}
+            self.target_entries[f"{phase}"]["R"] = tk.StringVar()
+            self.target_entries[f"{phase}"]["X"] = tk.StringVar()
+        
+            phase_frame = tk.LabelFrame(win.impedance_frame, text=f"{phase} phase target")
+            phase_frame.grid(row=2, column=i, ipadx=5, ipady=1)
+            phase_frame.grid_rowconfigure((0,1,2,3), weight=1)
+            phase_frame.grid_columnconfigure((0,1,2,3), weight=1)
+
+            tk.Label(phase_frame, text="R (mΩ)").grid(row=0, column=0)
+            win.resistance_display = tk.Entry(
+                phase_frame,
+                textvariable=self.target_entries[f"{phase}"]["R"],
+                width=8,
+                state="readonly"
+            )
+            win.resistance_display.grid(row=0, column=1)
+
+            tk.Label(phase_frame, text="    X (mΩ)").grid(row=0, column=2)
+            win.reactance_display = tk.Entry(
+                phase_frame,
+                textvariable=self.target_entries[f"{phase}"]["X"],
                 width=8,
                 state="readonly"
             )
