@@ -313,20 +313,20 @@ class SelectionFrame(tk.Frame):
         diff = self.controller.controller.frames[calculator].difference_entries
         try:
             for i, phase in enumerate(("R", "W", "B")):
-                if phase == "R":
-                    phase_name = "Red"
-                elif phase == "W":
-                    phase_name = "White"
-                elif phase == "B":
-                    phase_name = "Blue"
+                # if phase == "R":
+                #     phase_name = "Red"
+                # elif phase == "W":
+                #     phase_name = "White"
+                # elif phase == "B":
+                #     phase_name = "Blue"
 
                 R_old = self.controller.controller.total_Z[f"{phase}"]["resistance"].get()
-                R_diff = float(diff[0][f"{phase_name}"]["R"].get())
+                R_diff = float(diff[0][f"{phase}"]["R"].get())
                 R_new = R_old + R_diff
                 self.controller.controller.target_entries[f"{phase}"]["R"].set(R_new)
 
                 X_old = self.controller.controller.total_Z[f"{phase}"]["reactance"].get()
-                X_diff = float(diff[0][f"{phase_name}"]["X"].get())
+                X_diff = float(diff[0][f"{phase}"]["X"].get())
                 X_new = X_old + X_diff
                 self.controller.controller.target_entries[f"{phase}"]["X"].set(X_new)
         except:

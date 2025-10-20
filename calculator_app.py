@@ -22,9 +22,9 @@ class calculator(tk.Frame):
 
         # define phases
         phases = [
-            ("Red", "Vr (V)", "Ir (kA)"),
-            ("White", "Vw (V)", "Iw (kA)"),
-            ("Blue", "Vb (V)", "Ib (kA)"),
+            ("R", "Vr (V)", "Ir (kA)"),
+            ("W", "Vw (V)", "Iw (kA)"),
+            ("B", "Vb (V)", "Ib (kA)"),
         ]
 
         connections = 1
@@ -201,30 +201,30 @@ class calculator(tk.Frame):
             tk.Label(parent, text="X (mΩ)").grid(row=row_idx+1, column=1, padx=5, pady=2)
 
             # Red output
-            row_entries["Red"] = {}
-            row_entries["Red"]["R"] = tk.StringVar()
-            row_entries["Red"]["X"] = tk.StringVar()
-            out_red_resistance = tk.Entry(parent, width=10, textvariable=row_entries["Red"]["R"], state="readonly")
+            row_entries["R"] = {}
+            row_entries["R"]["R"] = tk.StringVar()
+            row_entries["R"]["X"] = tk.StringVar()
+            out_red_resistance = tk.Entry(parent, width=10, textvariable=row_entries["R"]["R"], state="readonly")
             out_red_resistance.grid(row=row_idx, column=2, padx=5, pady=2)
-            out_red_reactance = tk.Entry(parent, width=10, textvariable=row_entries["Red"]["X"], state="readonly")
+            out_red_reactance = tk.Entry(parent, width=10, textvariable=row_entries["R"]["X"], state="readonly")
             out_red_reactance.grid(row=row_idx+1, column=2, padx=5, pady=2)
 
             # White output
-            row_entries["White"] = {}
-            row_entries["White"]["R"] = tk.StringVar()
-            row_entries["White"]["X"] = tk.StringVar()
-            out_White_resistance = tk.Entry(parent, width=10, textvariable=row_entries["White"]["R"], state="readonly")
+            row_entries["W"] = {}
+            row_entries["W"]["R"] = tk.StringVar()
+            row_entries["W"]["X"] = tk.StringVar()
+            out_White_resistance = tk.Entry(parent, width=10, textvariable=row_entries["W"]["R"], state="readonly")
             out_White_resistance.grid(row=row_idx, column=3, padx=5, pady=2)
-            out_White_reactance = tk.Entry(parent, width=10, textvariable=row_entries["White"]["X"], state="readonly")
+            out_White_reactance = tk.Entry(parent, width=10, textvariable=row_entries["W"]["X"], state="readonly")
             out_White_reactance.grid(row=row_idx+1, column=3, padx=5, pady=2)
 
             # Blue output
-            row_entries["Blue"] = {}
-            row_entries["Blue"]["R"] = tk.StringVar()
-            row_entries["Blue"]["X"] = tk.StringVar()
-            out_Blue_resistance = tk.Entry(parent, width=10, textvariable=row_entries["Blue"]["R"], state="readonly")
+            row_entries["B"] = {}
+            row_entries["B"]["R"] = tk.StringVar()
+            row_entries["B"]["X"] = tk.StringVar()
+            out_Blue_resistance = tk.Entry(parent, width=10, textvariable=row_entries["B"]["R"], state="readonly")
             out_Blue_resistance.grid(row=row_idx, column=4, padx=5, pady=2)
-            out_Blue_reactance = tk.Entry(parent, width=10, textvariable=row_entries["Blue"]["X"], state="readonly")
+            out_Blue_reactance = tk.Entry(parent, width=10, textvariable=row_entries["B"]["X"], state="readonly")
             out_Blue_reactance.grid(row=row_idx+1, column=4, padx=5, pady=2)
 
             entries.append(row_entries)
@@ -236,23 +236,23 @@ class calculator(tk.Frame):
         try:
             for conn in range(n_connections):
 
-                Ir_mag = float(in_dict["Red"][conn]["current"].get())*self.current_unit
-                Iw_mag = float(in_dict["White"][conn]["current"].get())*self.current_unit
-                Ib_mag = float(in_dict["Blue"][conn]["current"].get())*self.current_unit
+                Ir_mag = float(in_dict["R"][conn]["current"].get())*self.current_unit
+                Iw_mag = float(in_dict["W"][conn]["current"].get())*self.current_unit
+                Ib_mag = float(in_dict["B"][conn]["current"].get())*self.current_unit
 
-                Ir_phi = angle_from_pf(float(in_dict["Red"][conn]["pf"].get()))
+                Ir_phi = angle_from_pf(float(in_dict["R"][conn]["pf"].get()))
 
                 Ir_angle, Iw_angle, Ib_angle = side_directions_from_lengths(Ir_mag, Iw_mag, Ib_mag, Ir_phi)
                 # print(Ir_angle, Iw_angle, Ib_angle)
 
                 Vr_angle = Ir_angle - Ir_phi
-                Vw_angle = Iw_angle - angle_from_pf(float(in_dict["White"][conn]["pf"].get()))
-                Vb_angle = Ib_angle - angle_from_pf(float(in_dict["Blue"][conn]["pf"].get()))
+                Vw_angle = Iw_angle - angle_from_pf(float(in_dict["W"][conn]["pf"].get()))
+                Vb_angle = Ib_angle - angle_from_pf(float(in_dict["B"][conn]["pf"].get()))
                 # print(Vr_angle, Vw_angle, Vb_angle)
 
-                Vr_input = phasor_maker(float(in_dict["Red"][conn]["voltage"].get()), 0)
-                Vw_input = phasor_maker(float(in_dict["White"][conn]["voltage"].get()), 120)
-                Vb_input = phasor_maker(float(in_dict["Blue"][conn]["voltage"].get()), 240)
+                Vr_input = phasor_maker(float(in_dict["R"][conn]["voltage"].get()), 0)
+                Vw_input = phasor_maker(float(in_dict["W"][conn]["voltage"].get()), 120)
+                Vb_input = phasor_maker(float(in_dict["B"][conn]["voltage"].get()), 240)
                 # print(Vr_input, Vw_input, Vb_input)
                 
                 Vrw_mag = abs(-Vr_input + Vw_input)
@@ -280,41 +280,48 @@ class calculator(tk.Frame):
                 # print(Zr, Zw, Zb)
 
 
-                out_dict[conn]["Red"]["R"].set(f"{np.real(Zr)*1000:.4f}")
-                out_dict[conn]["Red"]["X"].set(f"{np.imag(-Zr)*1000:.4f}")
-                out_dict[conn]["White"]["R"].set(f"{np.real(Zw)*1000:.4f}")
-                out_dict[conn]["White"]["X"].set(f"{np.imag(-Zw)*1000:.4f}")
-                out_dict[conn]["Blue"]["R"].set(f"{np.real(Zb)*1000:.4f}")
-                out_dict[conn]["Blue"]["X"].set(f"{np.imag(-Zb)*1000:.4f}")               
+                out_dict[conn]["R"]["R"].set(f"{np.real(Zr)*1000:.4f}")
+                out_dict[conn]["R"]["X"].set(f"{np.imag(-Zr)*1000:.4f}")
+                out_dict[conn]["W"]["R"].set(f"{np.real(Zw)*1000:.4f}")
+                out_dict[conn]["W"]["X"].set(f"{np.imag(-Zw)*1000:.4f}")
+                out_dict[conn]["B"]["R"].set(f"{np.real(Zb)*1000:.4f}")
+                out_dict[conn]["B"]["X"].set(f"{np.imag(-Zb)*1000:.4f}")               
         except:
             messagebox.showerror("Error", "Please enter all values")
         return
 
     def calculate_difference(self, in_dict1, in_dict2, out_dict, n_connections):
-        try:
-            for conn in range(n_connections):
-                RR1 = float(in_dict1[conn]["Red"]["R"].get())
-                RX1 = float(in_dict1[conn]["Red"]["X"].get())
-                WR1 = float(in_dict1[conn]["White"]["R"].get())
-                WX1 = float(in_dict1[conn]["White"]["X"].get())
-                BR1 = float(in_dict1[conn]["Blue"]["R"].get())
-                BX1 = float(in_dict1[conn]["Blue"]["X"].get())
+        # try:
+        for conn in range(n_connections):
+            for phase in ("R", "W", "B"):
+                for Z in ("R", "X"):
+                    Z1 = float(in_dict1[conn][f"{phase}"][f"{Z}"].get())
+                    Z2 = float(in_dict2[conn][f"{phase}"][f"{Z}"].get())
+                    out_dict[conn][f"{phase}"][f"{Z}"].set(f"{np.real(Z2-Z1):.4f}")
+                    self.controller.difference_entries[f"{phase}"][f"{Z}"].set(f"{np.real(Z2-Z1):.4f}")
 
-                RR2 = float(in_dict2[conn]["Red"]["R"].get())
-                RX2 = float(in_dict2[conn]["Red"]["X"].get())
-                WR2 = float(in_dict2[conn]["White"]["R"].get())
-                WX2 = float(in_dict2[conn]["White"]["X"].get())
-                BR2 = float(in_dict2[conn]["Blue"]["R"].get())
-                BX2 = float(in_dict2[conn]["Blue"]["X"].get())
+                # RR1 = float(in_dict1[conn]["Red"]["R"].get())
+                # RX1 = float(in_dict1[conn]["Red"]["X"].get())
+                # WR1 = float(in_dict1[conn]["White"]["R"].get())
+                # WX1 = float(in_dict1[conn]["White"]["X"].get())
+                # BR1 = float(in_dict1[conn]["Blue"]["R"].get())
+                # BX1 = float(in_dict1[conn]["Blue"]["X"].get())
 
-                out_dict[conn]["Red"]["R"].set(f"{np.real(RR2-RR1):.4f}")
-                out_dict[conn]["Red"]["X"].set(f"{np.real(RX2-RX1):.4f}")
-                out_dict[conn]["White"]["R"].set(f"{np.real(WR2-WR1):.4f}")
-                out_dict[conn]["White"]["X"].set(f"{np.real(WX2-WX1):.4f}")
-                out_dict[conn]["Blue"]["R"].set(f"{np.real(BR2-BR1):.4f}")
-                out_dict[conn]["Blue"]["X"].set(f"{np.real(BX2-BX1):.4f}")
-        except:
-            pass
+                # RR2 = float(in_dict2[conn]["Red"]["R"].get())
+                # RX2 = float(in_dict2[conn]["Red"]["X"].get())
+                # WR2 = float(in_dict2[conn]["White"]["R"].get())
+                # WX2 = float(in_dict2[conn]["White"]["X"].get())
+                # BR2 = float(in_dict2[conn]["Blue"]["R"].get())
+                # BX2 = float(in_dict2[conn]["Blue"]["X"].get())
+
+                # out_dict[conn]["Red"]["R"].set(f"{np.real(RR2-RR1):.4f}")
+                # out_dict[conn]["Red"]["X"].set(f"{np.real(RX2-RX1):.4f}")
+                # out_dict[conn]["White"]["R"].set(f"{np.real(WR2-WR1):.4f}")
+                # out_dict[conn]["White"]["X"].set(f"{np.real(WX2-WX1):.4f}")
+                # out_dict[conn]["Blue"]["R"].set(f"{np.real(BR2-BR1):.4f}")
+                # out_dict[conn]["Blue"]["X"].set(f"{np.real(BX2-BX1):.4f}")
+        # except:
+        #     pass
         
     def validate_angle(self, P):
         if P == "":
