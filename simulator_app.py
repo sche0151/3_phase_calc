@@ -31,11 +31,8 @@ class simulator(tk.Frame):
         self.components = {}
         self.radio_vars = {}
         self.enabled = {}
-        # self.target_entries = {}
-
 
         # Simulation constants
-        self.constants = {}
         self.copper = 0.015 + 0.5j
         self.monel38 = 0.87 + 0.26j
         self.monel52 = 0.48 + 0.38j
@@ -59,63 +56,6 @@ class simulator(tk.Frame):
         # Add navigation buttons dynamically when adding pages
         self.nav_frame = nav_frame
         tk.Button(self.nav_frame, text=" ", relief="ridge", state="disabled").pack(side="left", padx=5)
-
-        # self.impedance_frame = tk.Frame(self.nav_frame)
-        # self.impedance_frame.pack(side="right", padx=20)
-
-        # self.impedance_frame_top = tk.Frame(self.impedance_frame)
-        # self.impedance_frame_top.pack(side="top")
-
-        # for i, phase in enumerate(("R", "W", "B")):
-        #     phase_frame = tk.LabelFrame(self.impedance_frame_top, text=f"{phase} phase")
-        #     phase_frame.pack(side="left", padx=10)
-
-        #     tk.Label(phase_frame, text="R (mΩ/m)").grid(row=0, column=0)
-        #     self.resistance_display = tk.Entry(
-        #         phase_frame,
-        #         textvariable=self.controller.total_Z[f"{phase}"]["resistance"],
-        #         width=8,
-        #         state="readonly"
-        #     )
-        #     self.resistance_display.grid(row=0, column=1)
-
-        #     tk.Label(phase_frame, text="    X (mΩ/m)").grid(row=0, column=2)
-        #     self.reactance_display = tk.Entry(
-        #         phase_frame,
-        #         textvariable=self.controller.total_Z[f"{phase}"]["reactance"],
-        #         width=8,
-        #         state="readonly"
-        #     )
-        #     self.reactance_display.grid(row=0, column=3)
-
-        # self.impedance_frame_bottom = tk.Frame(self.impedance_frame)
-        # self.impedance_frame_bottom.pack(side="bottom")
-
-        # for i, phase in enumerate(("R", "W", "B")):
-        #     self.target_entries[f"{phase}"] = {}
-        #     self.target_entries[f"{phase}"]["R"] = tk.StringVar()
-        #     self.target_entries[f"{phase}"]["X"] = tk.StringVar()
-        
-        #     phase_frame = tk.LabelFrame(self.impedance_frame_bottom, text=f"{phase} phase target")
-        #     phase_frame.pack(side="left", padx=10)
-
-        #     tk.Label(phase_frame, text="R (mΩ/m)").grid(row=0, column=0)
-        #     self.resistance_display = tk.Entry(
-        #         phase_frame,
-        #         textvariable=self.target_entries[f"{phase}"]["R"],
-        #         width=8,
-        #         state="readonly"
-        #     )
-        #     self.resistance_display.grid(row=0, column=1)
-
-        #     tk.Label(phase_frame, text="    X (mΩ/m)").grid(row=0, column=2)
-        #     self.reactance_display = tk.Entry(
-        #         phase_frame,
-        #         textvariable=self.target_entries[f"{phase}"]["X"],
-        #         width=8,
-        #         state="readonly"
-        #     )
-        #     self.reactance_display.grid(row=0, column=3)
 
         # Container for page frames
         self.page_container = tk.Frame(self, bg="blue")
@@ -392,12 +332,14 @@ class RL50kAFrame(tk.Frame):
         self.controller.components[comp] = self
 
         # Register storage for this config
-        controller.create_enable(comp, self, label_side="top", text_side="right")
         controller.sliders.setdefault(comp, {})
         controller.entries.setdefault(comp, {})
         controller.output.setdefault(comp, {})
         controller.frames.setdefault(comp, {})
-        controller.constants.setdefault(comp, {})
+
+        enable_frame = tk.Frame(self)
+        enable_frame.pack(side="top", pady=(20,0))
+        controller.create_enable(comp, enable_frame, label_side="top", text_side="right")
 
         # Load background image
         img = Image.open(resource_path("backgrounds/50kA.png")).resize([300, 400])
@@ -426,45 +368,45 @@ class RL50kAFrame(tk.Frame):
             (65, 300, 235, 305, 250, 400)
         ]
 
-        # Frame for entering copper & monel impedance per metre values
-        self.z_entry_frame = tk.LabelFrame(self, text="Impedance per metre")
-        self.z_entry_frame.pack(side="top", padx=5, pady=0, ipady=5)
+        # # Frame for entering copper & monel impedance per metre values
+        # self.z_entry_frame = tk.LabelFrame(self, text="Impedance per metre")
+        # self.z_entry_frame.pack(side="top", padx=5, pady=0, ipady=5)
 
-        prefill = [self.controller.copper, self.controller.monel38, self.controller.monel52]
+        # prefill = [self.controller.copper, self.controller.monel38, self.controller.monel52]
 
-        # building frame per material
-        materials = ["copper", "monel38", "monel52"]
+        # # building frame per material
+        # materials = ["copper", "monel38", "monel52"]
 
-        for i in range(len(materials)):
-            # capitalise for printing names
-            mat = materials[i].capitalize()
-            name = f"{materials[i]}"
+        # for i in range(len(materials)):
+        #     # capitalise for printing names
+        #     mat = materials[i].capitalize()
+        #     name = f"{materials[i]}"
 
-            frame = tk.Frame(self.z_entry_frame)
-            frame.pack(side="left", anchor="center", padx=10)
+        #     frame = tk.Frame(self.z_entry_frame)
+        #     frame.pack(side="left", anchor="center", padx=10)
             
-            # resistance
-            tk.Label(frame, text=f"{mat}:").pack(side="left", anchor="center")
-            r_entry_var = tk.StringVar()
-            r_entry = tk.Entry(frame, textvariable=r_entry_var, width=8)
-            r_entry.pack(side="left", anchor="center", padx=1)
-            tk.Label(frame, text="+").pack(side="left", anchor="center")
+        #     # resistance
+        #     tk.Label(frame, text=f"{mat}:").pack(side="left", anchor="center")
+        #     r_entry_var = tk.StringVar()
+        #     r_entry = tk.Entry(frame, textvariable=r_entry_var, width=8)
+        #     r_entry.pack(side="left", anchor="center", padx=1)
+        #     tk.Label(frame, text="+").pack(side="left", anchor="center")
 
-            # reactance
-            x_entry_var = tk.StringVar()
-            x_entry = tk.Entry(frame, textvariable=x_entry_var, width=8)
-            x_entry.pack(side="left", anchor="center", padx=1)
-            tk.Label(frame, text="j (mΩ/m)").pack(side="left", anchor="center")
+        #     # reactance
+        #     x_entry_var = tk.StringVar()
+        #     x_entry = tk.Entry(frame, textvariable=x_entry_var, width=8)
+        #     x_entry.pack(side="left", anchor="center", padx=1)
+        #     tk.Label(frame, text="j (mΩ/m)").pack(side="left", anchor="center")
 
-            controller.constants[comp][f"{name}_R"] = r_entry_var
-            controller.constants[comp][f"{name}_X"] = x_entry_var
+        #     controller.constants[comp][f"{name}_R"] = r_entry_var
+        #     controller.constants[comp][f"{name}_X"] = x_entry_var
 
-            r_entry_var.set(np.real(prefill[i]))
-            x_entry_var.set(np.imag(prefill[i]))
+        #     r_entry_var.set(np.real(prefill[i]))
+        #     x_entry_var.set(np.imag(prefill[i]))
 
-            # bind enter key
-            r_entry.bind("<Return>", lambda e, n=name: self.update_impedance_input(material=n))
-            x_entry.bind("<Return>", lambda e, n=name: self.update_impedance_input(material=n))
+        #     # bind enter key
+        #     r_entry.bind("<Return>", lambda e, n=name: self.update_impedance_input(material=n))
+        #     x_entry.bind("<Return>", lambda e, n=name: self.update_impedance_input(material=n))
         
         self.body_frame = tk.Frame(self)
         self.body_frame.pack(side="top", ipadx=5, ipady=5)
@@ -801,30 +743,12 @@ class RL20kAFrame(tk.Frame):
             "B": "#606ca6"
         }
         
-        self.cores = {
-            "R": {
-                "turns": [0, 0.75, 1.75, 2.75, 3.75, 4.75, 5.75, 6.75, 7.75, 8.75, 9.75, 10.75, 11.75, 12.75],
-                "R":     [0, 0.1275, 0.2975, 0.4675, 0.6375, 0.8075, 0.9775, 1.1475, 1.3175, 1.4875, 1.6575, 1.8275, 1.9975, 2.1675],
-                "X":     [0, 0.79,   1.51,   2.82,   4.47,   6.35,   8.36,   10.51,  12.72,  14.92,  17.31,  19.70,  22.21,  24.72],
-            },
-
-            "W": {
-                "turns": [0, 0.75, 1.75, 2.75, 3.75, 4.75, 5.75, 6.75, 7.75, 8.75, 9.75, 10.75, 11.75, 12.75],
-                "R":     [0, 0.1275, 0.2975, 0.4675, 0.6375, 0.8075, 0.9775, 1.1475, 1.3175, 1.4875, 1.6575, 1.8275, 1.9975, 2.1675],
-                "X":     [0, 0.94,   1.91,   3.28,   4.96,   6.83,   8.70,   10.71,  12.95,  15.26,  17.62,  20.12,  22.62,  25.13],
-            },
-
-            "B": {
-                "turns": [0, 0.75, 1.75, 2.75, 3.75, 4.75, 5.75, 6.75, 7.75, 8.75, 9.75, 10.75, 11.75, 12.75],
-                "R":     [0, 0.1275, 0.2975, 0.4675, 0.6375, 0.8075, 0.9775, 1.1475, 1.3175, 1.4875, 1.6575, 1.8275, 1.9975, 2.1675],
-                "X":     [0, 0.94,   1.91,   3.28,   4.96,   6.83,   8.70,   10.71,  12.95,  15.26,  17.62,  20.12,  22.62,  25.13],
-            },
-        }
+        self.cores = self.controller.controller.constants["RL20kA"]
 
         canvas_frame = tk.Frame(self)
         canvas_frame.pack(side="left", anchor="center")
 
-        canvas = tk.Canvas(canvas_frame, width=210, height=280,
+        canvas = tk.Canvas(canvas_frame, width=200, height=270,
                             relief=tk.SUNKEN, bd=1, background="white")
         canvas.create_image(0, 0, image=self.bg, anchor="nw")
         canvas.pack(side="left")
@@ -944,30 +868,12 @@ class RL8kAFrame(tk.Frame):
             "B": "#606ca6"
         }
         
-        self.cores = {
-            "R": {
-                "turns": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47],
-                "R":     [0.000, 0.485, 0.970, 1.455, 1.940, 2.425, 2.910, 3.395, 3.880, 4.365, 4.850, 5.335, 5.820, 6.305, 6.790, 7.275, 7.760, 8.245, 8.730, 9.215, 9.700, 10.185, 10.670, 11.155, 11.640, 12.125, 12.610, 13.095, 13.580, 14.065, 14.550, 15.035, 15.520, 16.005, 16.490, 16.975, 17.460, 17.945, 18.430, 18.915, 19.400, 19.885, 20.370, 20.855, 21.340, 21.825, 22.310, 22.795],
-                "X":     [0, 0.75, 2.21, 4.12, 6.70, 9.57, 13.01, 16.60, 20.68, 24.76, 29.44, 33.04, 37.67, 42.55, 47.73, 53.10, 58.60, 64.21, 69.92, 75.64, 81.38, 87.25, 93.25, 99.34, 105.49, 111.94, 116.10, 122.30, 129.04, 136.30, 143.60, 150.91, 158.22, 165.39, 172.56, 179.94, 187.31, 193.91, 201.11, 201.11, 201.11, 201.11, 201.11, 201.11, 201.11, 201.11, 201.11, 201.11],
-            },
-
-            "W": {
-                "turns": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49],
-                "R":     [0.00, 0.49, 0.97, 1.46, 1.94, 2.43, 2.91, 3.40, 3.88, 4.37, 4.85, 5.34, 5.82, 6.31, 6.79, 7.28, 7.76, 8.25, 8.73, 9.22, 9.70, 10.19, 10.67, 11.16, 11.64, 12.13, 12.61, 13.10, 13.58, 14.07, 14.55, 15.04, 15.52, 16.01, 16.49, 16.98, 17.46, 17.95, 18.43, 18.92, 19.40, 19.89, 20.37, 20.86, 21.34, 21.83, 22.31, 22.80, 23.28, 23.77],
-                "X":     [0.00, 0.76, 2.01, 3.71, 5.80, 8.40, 11.48, 14.76, 18.42, 22.33, 26.84, 31.40, 36.08, 40.80, 45.92, 51.40, 56.91, 62.45, 68.05, 73.85, 79.86, 86.10, 92.44, 98.59, 106.17, 112.32, 112.32, 124.61, 131.43, 137.91, 144.39, 151.44, 158.48, 165.13, 171.77, 176.88, 185.99, 193.00, 200.00, 207.16, 214.32, 221.47, 228.61, 235.64, 242.67, 249.54, 256.40, 262.48, 262.48, 262.48],
-            },
-
-            "B": {
-                "turns": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47],
-                "R":     [0.00, 0.49, 0.99, 1.48, 1.97, 2.47, 2.96, 3.45, 3.94, 4.44, 4.93, 5.42, 5.92, 6.41, 6.90, 7.40, 7.89, 8.38, 8.87, 9.37, 9.86, 10.35, 10.85, 11.34, 11.83, 12.33, 12.82, 13.31, 13.80, 14.30, 14.79, 15.28, 15.76, 16.27, 16.76, 17.26, 17.75, 18.24, 18.73, 19.23, 19.72, 20.21, 20.71, 21.20, 21.69, 22.19, 22.68, 23.17],
-                "X":     [0.00, 0.88, 2.17, 4.11, 6.25, 9.02, 12.02, 15.59, 19.28, 23.20, 27.52, 32.10, 36.76, 41.70, 46.82, 52.10, 57.50, 63.03, 68.62, 74.50, 80.58, 86.70, 92.95, 99.40, 105.15, 111.60, 118.14, 124.94, 131.76, 138.60, 145.48, 152.40, 159.32, 166.21, 173.09, 180.20, 187.30, 194.22, 194.22, 208.75, 215.82, 222.38, 228.93, 236.19, 243.44, 250.07, 256.70, 263.37],
-            },
-        }
+        self.cores = self.controller.controller.constants["RL8kA"]
 
         canvas_frame = tk.Frame(self)
         canvas_frame.pack(side="left", anchor="center")
 
-        canvas = tk.Canvas(canvas_frame, width=210, height=280,
+        canvas = tk.Canvas(canvas_frame, width=200, height=270,
                             relief=tk.SUNKEN, bd=1, background="white")
         canvas.create_image(0, 0, image=self.bg, anchor="nw")
         canvas.pack(side="left")
@@ -1087,28 +993,12 @@ class RLRedInductFrame(tk.Frame):
             "B": "#606ca6"
         }
         
-        self.cores = {
-            "R": {
-                "R": [0, 0.028089888, 0.046067416, 0.064044944, 0.1],
-                "X": [0, 88.20224719, 144.6516854, 201.1011236, 314],
-                "taps": [0, 25, 41, 57, 89]
-            },
-            "W": {
-                "R": [0, 0.028089888, 0.046067416, 0.064044944, 0.071910112, 0.1],
-                "X": [0, 88.20224719, 144.6516854, 201.1011236, 225.7977528, 314],
-                "taps": [0, 25, 41, 57, 64, 89]
-            },
-            "B": {
-                "R": [0, 0.028089888, 0.046067416, 0.064044944, 0.1],
-                "X": [0, 88.20224719, 144.6516854, 201.1011236, 314],
-                "taps": [0, 25, 41, 57, 89]
-            },
-        }
+        self.cores = self.controller.controller.constants["RLRedInduct"]
 
         canvas_frame = tk.Frame(self)
         canvas_frame.pack(side="left", anchor="center")
 
-        canvas = tk.Canvas(canvas_frame, width=210, height=280,
+        canvas = tk.Canvas(canvas_frame, width=200, height=270,
                             relief=tk.SUNKEN, bd=1, background="white")
         canvas.create_image(0, 0, image=self.bg, anchor="nw")
         canvas.pack(side="left")
@@ -1228,30 +1118,14 @@ class RBankFrame(tk.Frame):
             "B": ("lightblue", "#606ca6")
         }
         
-        self.resistors = {
-                "R": {
-                "switch": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
-                "R": [10.903, 6.726, 3.245, 1.62, 0.974, 0.5066, 0.236, 0.115, 0.0521, 0.0308, 0.0165],
-                "siemens": [0.09172, 0.14868, 0.30817, 0.61728, 1.02669, 1.97394, 4.23729, 8.69565, 19.1939, 32.4675, 60.6061]
-            },
-            "W": {
-                "switch": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
-                "R": [7.72, 4.827, 2.858, 1.504, 0.949, 0.487, 0.232, 0.112, 0.0552, 0.0284, 0.0141, 0.0141, 0.0141, 0.0141, 0.0141],
-                "siemens": [0.12953, 0.20717, 0.3499, 0.66489, 1.05374, 2.05339, 4.31034, 8.92857, 18.1159, 35.2113, 70.922, 70.922, 70.922, 70.922, 70.922]
-            },
-            "B": {
-                "switch": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
-                "R": [7.72, 4.827, 3.04, 1.56, 0.974, 0.506, 0.232, 0.119, 0.055, 0.03, 0.0142, 0.0141, 0.0141, 0.0141, 0.0141],
-                "siemens": [0.12953, 0.20717, 0.32895, 0.64103, 1.02669, 1.97628, 4.31034, 8.40336, 18.1818, 33.3333, 70.4225, 70.922, 70.922, 70.922, 70.922]
-            },
-        }
+        self.resistors = self.controller.controller.constants["RBank"]
 
         canvas_frame = tk.Frame(self)
         canvas_frame.pack(side="top", anchor="center")
 
         canvas = tk.Canvas(
             canvas_frame,
-            width=280,
+            width=270,
             height=150,
             relief=tk.SUNKEN,
             bd=1,
@@ -1355,7 +1229,6 @@ class RL76MCFrame(tk.Frame):
         controller.entries.setdefault(comp, {})
         controller.output.setdefault(comp, {})
         controller.frames.setdefault(comp, {})
-        controller.constants.setdefault(comp, {})
 
         # Load background image
         img = Image.open(resource_path("backgrounds/76CM.png")).resize([400, 80])
@@ -1568,7 +1441,6 @@ class RLTowerFrame(tk.Frame):
         controller.entries.setdefault(comp, {})
         controller.output.setdefault(comp, {})
         controller.frames.setdefault(comp, {})
-        controller.constants.setdefault(comp, {})
 
         # Load background image
         img = Image.open(resource_path("backgrounds/Tower.png")).resize([80, 240])
@@ -1810,30 +1682,12 @@ class RLWheelFrame(tk.Frame):
             "B": "#606ca6"
         }
 
-        self.cores = {
-            "R": {
-                "turns": [0, 1, 2, 3],
-                "R":     [0, 0.045, 0.091, 0.134],
-                "X":     [0, 0.134, 0.519, 1.140],
-            },
-
-            "W": {
-                "turns": [0, 1, 2, 3],
-                "R":     [0, 0.045, 0.091, 0.134],
-                "X":     [0, 0.134, 0.519, 1.140],
-            },
-
-            "B": {
-                "turns": [0, 1, 2, 3],
-                "R":     [0, 0.045, 0.091, 0.134],
-                "X":     [0, 0.134, 0.519, 1.140],
-            },
-        }
+        self.cores = self.controller.controller.constants["RLWheel"]
 
         canvas_frame = tk.Frame(self)
         canvas_frame.pack(side="left", anchor="center")
 
-        canvas = tk.Canvas(canvas_frame, width=210, height=280,
+        canvas = tk.Canvas(canvas_frame, width=200, height=270,
                             relief=tk.SUNKEN, bd=1, background="white")
         canvas.create_image(0, 0, image=self.bg, anchor="nw")
         canvas.pack(side="left")
