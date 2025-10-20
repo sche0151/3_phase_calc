@@ -32,20 +32,7 @@ class simulator(tk.Frame):
         self.radio_vars = {}
         self.enabled = {}
         self.target_entries = {}
-        self.total_Z = {
-            "R": {
-                "resistance": tk.DoubleVar(),
-                "reactance": tk.DoubleVar()
-            },
-            "W": {
-                "resistance": tk.DoubleVar(),
-                "reactance": tk.DoubleVar()
-            },
-            "B": {
-                "resistance": tk.DoubleVar(),
-                "reactance": tk.DoubleVar()
-            }
-        }
+
 
         # Simulation constants
         self.constants = {}
@@ -63,7 +50,7 @@ class simulator(tk.Frame):
         }
 
         # ---- NAVIGATION BAR ----
-        nav_frame = tk.Frame(self, bd=1, relief="raised")
+        nav_frame = tk.Frame(self, bd=2, relief="raised")
         nav_frame.pack(side="top", fill="x", ipady=5)
 
         self.pages = {}
@@ -86,7 +73,7 @@ class simulator(tk.Frame):
             tk.Label(phase_frame, text="R (mΩ/m)").grid(row=0, column=0)
             self.resistance_display = tk.Entry(
                 phase_frame,
-                textvariable=self.total_Z[f"{phase}"]["resistance"],
+                textvariable=self.controller.total_Z[f"{phase}"]["resistance"],
                 width=8,
                 state="readonly"
             )
@@ -95,7 +82,7 @@ class simulator(tk.Frame):
             tk.Label(phase_frame, text="    X (mΩ/m)").grid(row=0, column=2)
             self.reactance_display = tk.Entry(
                 phase_frame,
-                textvariable=self.total_Z[f"{phase}"]["reactance"],
+                textvariable=self.controller.total_Z[f"{phase}"]["reactance"],
                 width=8,
                 state="readonly"
             )
@@ -129,6 +116,7 @@ class simulator(tk.Frame):
                 state="readonly"
             )
             self.reactance_display.grid(row=0, column=3)
+
         # Container for page frames
         self.page_container = tk.Frame(self, bg="blue")
         self.page_container.pack(fill="both", expand=True)
@@ -234,8 +222,8 @@ class simulator(tk.Frame):
                 except:
                     pass
         
-        self.total_Z[f"{phase}"]["resistance"].set(round(total_R, 4))
-        self.total_Z[f"{phase}"]["reactance"].set(round(total_X, 4))
+        self.controller.total_Z[f"{phase}"]["resistance"].set(round(total_R, 4))
+        self.controller.total_Z[f"{phase}"]["reactance"].set(round(total_X, 4))
 
     def update_impedance_from_button(self):
         for phase in ("R", "W", "B"):
@@ -332,12 +320,12 @@ class SelectionFrame(tk.Frame):
                 elif phase == "B":
                     phase_name = "Blue"
 
-                R_old = self.controller.total_Z[f"{phase}"]["resistance"].get()
+                R_old = self.controller.controller.total_Z[f"{phase}"]["resistance"].get()
                 R_diff = float(diff[0][f"{phase_name}"]["R"].get())
                 R_new = R_old + R_diff
                 self.controller.target_entries[f"{phase}"]["R"].set(R_new)
 
-                X_old = self.controller.total_Z[f"{phase}"]["reactance"].get()
+                X_old = self.controller.controller.total_Z[f"{phase}"]["reactance"].get()
                 X_diff = float(diff[0][f"{phase_name}"]["X"].get())
                 X_new = X_old + X_diff
                 self.controller.target_entries[f"{phase}"]["X"].set(X_new)
