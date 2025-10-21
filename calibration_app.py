@@ -176,13 +176,13 @@ class calibrator(tk.Frame):
             print("Starting in testing mode")
 
         self.body_frame = tk.Frame(self)
-        self.body_frame.pack(ipadx=20, ipady=20)
+        self.body_frame.pack()
 
         self.button_frame = tk.Frame(self.body_frame)
         self.button_frame.pack(
             side="top",
-            ipadx=20,
-            ipady=20
+            ipadx=10,
+            ipady=10
         )
         self.button_frame.rowconfigure((0, 1), weight=1)
         self.button_frame.columnconfigure((0, 1, 2, 3), weight=1)
@@ -237,15 +237,41 @@ class calibrator(tk.Frame):
         # ------------
         #   Tree diagram
         # ------------
+        self.treeholder = ttk.Frame(self.body_frame)
+        self.treeholder.pack(fill="both", expand=True)
+        # self.treeholder.pack_propagate(False)
+
         self.tree = ttk.Treeview(
-            self.body_frame,
+            self.treeholder,
             columns=("value",),
             show="tree headings",
-            height=30
+            height=25
         )
-        self.tree.heading("#0", text="Key / Index")
-        self.tree.heading("value", text="Value")
-        self.tree.pack(fill="both")
+
+        sb_x = ttk.Scrollbar(
+            self.treeholder,
+            orient="horizontal",
+            command=self.tree.xview
+        )
+        sb_x.pack(side="bottom", fill="x")
+        self.tree.configure(xscrollcommand=sb_x.set)
+        
+        # control the tree column (“#0”) width
+        self.tree.column("#0", width=160, minwidth=160, stretch=False)
+        self.tree.heading("#0", text="Key / Index", anchor="w")
+
+        # control the Value column; let this one stretch if you like
+        self.tree.column("value", width=260, minwidth=160, stretch=True)
+        self.tree.heading("value", text="Value", anchor="w")
+        self.tree.pack(side="left", fill="both")
+
+        sb_y = ttk.Scrollbar(
+            self.treeholder, 
+            orient="vertical",
+            command=self.tree.yview
+        )
+        sb_y.pack(side="left", fill="y")
+        self.tree.configure(yscrollcommand=sb_y.set)
 
         self.tree.bind("<Double-1>", self.on_double_click)
         self.refresh_tree(self.controller.constants)

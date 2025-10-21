@@ -335,7 +335,6 @@ class App(tk.Tk):
         try:
             with open(self.settings["constant_dir"], "r", encoding="utf-8") as f:
                 candidate = json.load(f)
-                print(candidate)
             ok, msg = validate_constants(candidate)
             if not ok:
                 messagebox.showerror("Validation failed", msg); return
