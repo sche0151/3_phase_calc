@@ -10,6 +10,7 @@ import pandas as pd
 import openpyxl
 import os, tempfile, shutil
 from pathlib import Path
+import math
 
 DEFAULTS = {
             "constant_dir": "./",
@@ -24,7 +25,8 @@ def get_config_path():
 def load_settings() -> dict:
     path = get_config_path()
     if not path.exists():
-        return DEFAULTS.copy()
+        with open(path, "w") as f:
+            json.dump(DEFAULTS, f, indent=4)
     try:
         with open(path, "r", encoding="utf-8") as f:
             data = json.load(f)
@@ -330,10 +332,10 @@ class App(tk.Tk):
 
         # --- try to load default values ---
         self.settings = load_settings()
-
         try:
-            with open(self.settings["default_dir"], "r", encoding="utf-8") as f:
+            with open(self.settings["constant_dir"], "r", encoding="utf-8") as f:
                 candidate = json.load(f)
+                print(candidate)
             ok, msg = validate_constants(candidate)
             if not ok:
                 messagebox.showerror("Validation failed", msg); return
@@ -652,6 +654,10 @@ class App(tk.Tk):
             )
             win.reactance_display.grid(row=0, column=3)
 
+    def save_settings(self, settings: dict):
+        path = get_config_path()
+        with open(path, "w") as f:
+            json.dump(settings, f, indent=4)
 
 if __name__ == "__main__":
     app = App()

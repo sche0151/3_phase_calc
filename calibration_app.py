@@ -296,7 +296,10 @@ class calibrator(tk.Frame):
                 messagebox.showerror("Validation failed", msg); return
             self.controller.constant = candidate
             self.refresh_tree(self.controller.constant)
+            self.controller.settings["constant_dir"] = path       # this bit updates the default for next startup
+            self.controller.save_settings(self.controller.settings)
             messagebox.showinfo("Imported", f"Loaded {path}")
+
         except Exception as e:
             messagebox.showerror("Error", str(e))
 
@@ -312,6 +315,8 @@ class calibrator(tk.Frame):
             if not path: return
             with open(path, "w", encoding="utf-8") as f:
                 json.dump(candidate, f, indent=4)
+            self.controller.settings["constant_dir"] = path       # this bit updates the default for next startup
+            self.controller.save_settings(self.controller.settings)
             messagebox.showinfo("Exported", f"Saved to {path}")
         except Exception as e:
             messagebox.showerror("Error", str(e))
@@ -322,6 +327,16 @@ class calibrator(tk.Frame):
             ok, msg = validate_constants(candidate)
             if ok: messagebox.showinfo("Validation", "OK")
             else:  messagebox.showerror("Validation failed", msg)
+        except Exception as e:
+            messagebox.showerror("Error", str(e))
+
+    def on_save_mem(self):
+        try:
+            self.data = rebuild_from_tree(self.tree)["constants"]
+            ok, msg = validate_constants(self.data)
+            if not ok:
+                messagebox.showerror("Validation failed", msg); return
+            messagebox.showinfo("Saved", "In-memory constants updated.")
         except Exception as e:
             messagebox.showerror("Error", str(e))
 
