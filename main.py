@@ -175,7 +175,7 @@ class App(tk.Tk):
         self.option_add('*Entry.readonlyBackground', 'lightgray') # readonly entries
         self.option_add('*Entry.disabledBackground', 'lightgray') # disabled entries
         self.option_add('*Entry.disabledForeground', '#444444')
-        
+
         # --- Storing references to useful variable things you know ---
         self.frames = {}
         self.frames_buttons = {}
@@ -579,10 +579,21 @@ class App(tk.Tk):
         # Disable maximize by removing resizing
         win.resizable(False, False)
 
-        win.impedance_frame = tk.Frame(win)
-        win.impedance_frame.pack(side="top", ipadx=20, ipady=20)
+        win.body_frame = tk.Frame(win)
+        win.body_frame.grid_rowconfigure(0, weight=5)
+        win.body_frame.grid_columnconfigure(0, weight=5)
+        win.body_frame.pack()
+
+        win.impedance_frame = tk.Frame(win.body_frame)
+        win.impedance_frame.grid(row=0, column=0, ipadx=20, ipady=20)
         win.impedance_frame.grid_rowconfigure((0,1,2), weight=1)
         win.impedance_frame.grid_columnconfigure((0,1,2), weight=1)
+
+        win.check_frame = tk.LabelFrame(win.body_frame)
+        win.check_frame.grid(row=0, column=1, rowspan=2)
+
+        win.button_frame = tk.Frame(win.body_frame)
+        win.button_frame.grid(row=1, column=0)
 
         # --- impedance values right now ---
         for i, phase in enumerate(("R", "W", "B")):
@@ -666,6 +677,8 @@ class App(tk.Tk):
                 state="readonly"
             )
             win.reactance_display.grid(row=0, column=3)
+        
+        return win
 
     def save_settings(self, settings: dict):
         path = get_config_path()

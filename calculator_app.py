@@ -33,6 +33,8 @@ class calculator(tk.Frame):
         # Dictionaries: {phase: [ {voltage, voltage_angle, current, pf}, ... ]}
         self.measured_entries = {}
         self.target_entries = {}
+        self.measured_output_entries = []   # list of dicts, one per connection
+        self.target_output_entries = []   # list of dicts, one per connection
 
         for row, (phase, v_label, i_label) in enumerate(phases):
             # build frames for each phase
@@ -42,7 +44,9 @@ class calculator(tk.Frame):
                 v_text=v_label,
                 i_text=i_label,
                 col=row,
-                n_connections = connections
+                n_connections = connections,
+                Ein=self.measured_entries,
+                Eout=self.measured_output_entries
             )
             self.target_entries[phase] = self.build_phase_pf(
                 parent=self.target_frame,
@@ -50,7 +54,9 @@ class calculator(tk.Frame):
                 v_text=v_label,
                 i_text=i_label,
                 col=row,
-                n_connections = connections
+                n_connections = connections,
+                Ein=self.target_entries,
+                Eout=self.target_output_entries
             )
 
         # bottom frame
@@ -79,9 +85,6 @@ class calculator(tk.Frame):
         self.measured_output_frame.pack(side="top", expand=True)
         self.target_output_frame = tk.Frame(self.target_output_frame_outer)
         self.target_output_frame.pack(side="top", expand=True)
-
-        self.measured_output_entries = []   # list of dicts, one per connection
-        self.target_output_entries = []   # list of dicts, one per connection
 
         self.measured_output_entries = self.build_output(
             parent=self.measured_output_frame,
@@ -132,7 +135,7 @@ class calculator(tk.Frame):
                 self.target_entries[f"{phase}"][row_idx]["current"].insert(0, "20")
                 self.target_entries[f"{phase}"][row_idx]["pf"].insert(0, "0.25")
 
-    def build_phase_pf(self, parent, title, v_text, i_text, col, n_connections):
+    def build_phase_pf(self, parent, title, v_text, i_text, col, n_connections, Ein, Eout):
             # access format:
             # dictionary['Phase'][connection]['value name']
             # self.measured_entries["Red"][0]["voltage"]
@@ -162,6 +165,11 @@ class calculator(tk.Frame):
                 v_entry.grid(row=row_idx, column=1, padx=2, pady=2)
                 i_entry.grid(row=row_idx, column=2, padx=2, pady=2)
                 pf_entry.grid(row=row_idx, column=3, padx=2, pady=2)
+
+                v_entry.bind(
+                    "<Return>",
+                    lambda e,id=Ein, od=Eout:
+                    self.calculate_minimise(id, od, n_connections))
 
                 entries.append({
                     "voltage": v_entry,

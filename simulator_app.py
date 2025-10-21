@@ -117,25 +117,12 @@ class simulator(tk.Frame):
     # ------------------------
     # Shared function
     # ------------------------
-    def create_enable(self, comp, frame, label_side="left", text_side="top"):
-        sel_page = self.pages["Component Selection"]
+    def create_enable(self, comp):
+        sel_page = self.controller.impedance_window
         self.enabled.setdefault(comp, {})
         enable_Var = tk.BooleanVar()
         enable_Var.set(True)
         self.enabled[comp] = enable_Var
-        enable_frame = tk.Frame(frame)
-        enable_frame.pack(side=f"{label_side}", pady=2)
-
-        tk.Label(enable_frame,  text="Enable  ").pack(side=f"{text_side}")
-
-        tk.Checkbutton(
-            enable_frame,
-            variable=enable_Var,
-            # text="Enable Component",
-            onvalue=True,
-            offvalue=False,
-            command=lambda: self.update_impedance_from_button()
-        ).pack(side="top", padx=(20,20))
 
         tk.Checkbutton(
             sel_page.check_frame,
@@ -339,7 +326,7 @@ class RL50kAFrame(tk.Frame):
 
         enable_frame = tk.Frame(self)
         enable_frame.pack(side="top", pady=(20,0))
-        controller.create_enable(comp, enable_frame, label_side="top", text_side="right")
+        controller.create_enable(comp)
 
         # Load background image
         img = Image.open(resource_path("backgrounds/50kA.png")).resize([300, 400])
@@ -367,46 +354,6 @@ class RL50kAFrame(tk.Frame):
             (90, 230, 210, 235, 100, 250),
             (65, 300, 235, 305, 250, 400)
         ]
-
-        # # Frame for entering copper & monel impedance per metre values
-        # self.z_entry_frame = tk.LabelFrame(self, text="Impedance per metre")
-        # self.z_entry_frame.pack(side="top", padx=5, pady=0, ipady=5)
-
-        # prefill = [self.controller.copper, self.controller.monel38, self.controller.monel52]
-
-        # # building frame per material
-        # materials = ["copper", "monel38", "monel52"]
-
-        # for i in range(len(materials)):
-        #     # capitalise for printing names
-        #     mat = materials[i].capitalize()
-        #     name = f"{materials[i]}"
-
-        #     frame = tk.Frame(self.z_entry_frame)
-        #     frame.pack(side="left", anchor="center", padx=10)
-            
-        #     # resistance
-        #     tk.Label(frame, text=f"{mat}:").pack(side="left", anchor="center")
-        #     r_entry_var = tk.StringVar()
-        #     r_entry = tk.Entry(frame, textvariable=r_entry_var, width=8)
-        #     r_entry.pack(side="left", anchor="center", padx=1)
-        #     tk.Label(frame, text="+").pack(side="left", anchor="center")
-
-        #     # reactance
-        #     x_entry_var = tk.StringVar()
-        #     x_entry = tk.Entry(frame, textvariable=x_entry_var, width=8)
-        #     x_entry.pack(side="left", anchor="center", padx=1)
-        #     tk.Label(frame, text="j (mΩ/m)").pack(side="left", anchor="center")
-
-        #     controller.constants[comp][f"{name}_R"] = r_entry_var
-        #     controller.constants[comp][f"{name}_X"] = x_entry_var
-
-        #     r_entry_var.set(np.real(prefill[i]))
-        #     x_entry_var.set(np.imag(prefill[i]))
-
-        #     # bind enter key
-        #     r_entry.bind("<Return>", lambda e, n=name: self.update_impedance_input(material=n))
-        #     x_entry.bind("<Return>", lambda e, n=name: self.update_impedance_input(material=n))
         
         self.body_frame = tk.Frame(self)
         self.body_frame.pack(side="top", ipadx=5, ipady=5)
@@ -727,7 +674,7 @@ class RL20kAFrame(tk.Frame):
         self.controller.components[comp] = self
 
         # Register storage for this config
-        controller.create_enable(comp, self, "top", "right")
+        controller.create_enable(comp)
         controller.sliders.setdefault(comp, {})
         controller.entries.setdefault(comp, {})
         controller.output.setdefault(comp, {})
@@ -852,7 +799,7 @@ class RL8kAFrame(tk.Frame):
         self.controller.components[comp] = self
 
         # Register storage for this config
-        controller.create_enable(comp, self, "top", "right")
+        controller.create_enable(comp)
         controller.sliders.setdefault(comp, {})
         controller.entries.setdefault(comp, {})
         controller.output.setdefault(comp, {})
@@ -977,7 +924,7 @@ class RLRedInductFrame(tk.Frame):
         self.controller.components[comp] = self
 
         # Register storage for this config
-        controller.create_enable(comp, self, "top", "right")
+        controller.create_enable(comp)
         controller.sliders.setdefault(comp, {})
         controller.entries.setdefault(comp, {})
         controller.output.setdefault(comp, {})
@@ -1102,7 +1049,7 @@ class RBankFrame(tk.Frame):
         self.controller.components[comp] = self
 
         # Register storage for this config
-        controller.create_enable(comp, self)
+        controller.create_enable(comp)
         controller.sliders.setdefault(comp, {})
         controller.entries.setdefault(comp, {})
         controller.output.setdefault(comp, {})
@@ -1224,7 +1171,7 @@ class RL76MCFrame(tk.Frame):
         self.controller.components[comp] = self
 
         # Register storage for this config
-        controller.create_enable(comp, self)
+        controller.create_enable(comp)
         controller.sliders.setdefault(comp, {})
         controller.entries.setdefault(comp, {})
         controller.output.setdefault(comp, {})
@@ -1436,7 +1383,7 @@ class RLTowerFrame(tk.Frame):
         self.controller.components[comp] = self
 
         # Register storage for this config
-        controller.create_enable(comp, self)
+        controller.create_enable(comp)
         controller.sliders.setdefault(comp, {})
         controller.entries.setdefault(comp, {})
         controller.output.setdefault(comp, {})
@@ -1666,7 +1613,7 @@ class RLWheelFrame(tk.Frame):
         self.controller.components[comp] = self
 
         # Register storage for this config
-        controller.create_enable(comp, self, "top", "right")
+        controller.create_enable(comp)
         controller.sliders.setdefault(comp, {})
         controller.entries.setdefault(comp, {})
         controller.output.setdefault(comp, {})
