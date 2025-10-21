@@ -259,9 +259,13 @@ class calculator(tk.Frame):
         elif in_dict == self.target_entries:
             out_dict = self.target_output_entries
         self.minimise_calculation(in_dict, out_dict, n_connections)
+        try:
+            self.calculate_difference(self.measured_output_entries, self.target_output_entries, self.difference_entries, n_connections)
+        except:
+            pass
+
 
     def minimise_calculation(self, in_dict, out_dict, n_connections):
-        print(in_dict, out_dict)
         try:
             for conn in range(n_connections):
 
@@ -320,7 +324,6 @@ class calculator(tk.Frame):
         return
 
     def calculate_difference(self, in_dict1, in_dict2, out_dict, n_connections):
-        # try:
         for conn in range(n_connections):
             for phase in ("R", "W", "B"):
                 for Z in ("R", "X"):
