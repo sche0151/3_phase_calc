@@ -18,7 +18,8 @@ DEFAULTS = {
         }
 
 def get_config_path():
-    return "settings.json"
+    cfg_dir = Path("settings.json")
+    return cfg_dir
 
 def load_settings() -> dict:
     path = get_config_path()
@@ -521,8 +522,6 @@ class App(tk.Tk):
                     self.restore_values(d[key], val)
                 elif hasattr(d[key], "set"):
                     d[key].set(val)
-
-
 
     def refresh_all_graphics(self):
         sim = self.frames[simulator]
