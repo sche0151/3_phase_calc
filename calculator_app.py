@@ -168,8 +168,21 @@ class calculator(tk.Frame):
 
                 v_entry.bind(
                     "<Return>",
-                    lambda e,id=Ein, od=Eout:
-                    self.calculate_minimise(id, od, n_connections))
+                    lambda e:
+                    self.calculate_minimise(Ein, Eout, n_connections)
+                )
+
+                i_entry.bind(
+                    "<Return>",
+                    lambda e:
+                    self.calculate_minimise(Ein, Eout, n_connections)
+                )
+
+                pf_entry.bind(
+                    "<Return>",
+                    lambda e:
+                    self.calculate_minimise(Ein, Eout, n_connections)
+                )
 
                 entries.append({
                     "voltage": v_entry,
@@ -241,6 +254,14 @@ class calculator(tk.Frame):
         return entries
     
     def calculate_minimise(self, in_dict, out_dict, n_connections):
+        if in_dict == self.measured_entries:
+            out_dict = self.measured_output_entries
+        elif in_dict == self.target_entries:
+            out_dict = self.target_output_entries
+        self.minimise_calculation(in_dict, out_dict, n_connections)
+
+    def minimise_calculation(self, in_dict, out_dict, n_connections):
+        print(in_dict, out_dict)
         try:
             for conn in range(n_connections):
 
@@ -307,29 +328,6 @@ class calculator(tk.Frame):
                     Z2 = float(in_dict2[conn][f"{phase}"][f"{Z}"].get())
                     out_dict[conn][f"{phase}"][f"{Z}"].set(f"{np.real(Z2-Z1):.4f}")
                     self.controller.difference_entries[f"{phase}"][f"{Z}"].set(f"{np.real(Z2-Z1):.4f}")
-
-                # RR1 = float(in_dict1[conn]["Red"]["R"].get())
-                # RX1 = float(in_dict1[conn]["Red"]["X"].get())
-                # WR1 = float(in_dict1[conn]["White"]["R"].get())
-                # WX1 = float(in_dict1[conn]["White"]["X"].get())
-                # BR1 = float(in_dict1[conn]["Blue"]["R"].get())
-                # BX1 = float(in_dict1[conn]["Blue"]["X"].get())
-
-                # RR2 = float(in_dict2[conn]["Red"]["R"].get())
-                # RX2 = float(in_dict2[conn]["Red"]["X"].get())
-                # WR2 = float(in_dict2[conn]["White"]["R"].get())
-                # WX2 = float(in_dict2[conn]["White"]["X"].get())
-                # BR2 = float(in_dict2[conn]["Blue"]["R"].get())
-                # BX2 = float(in_dict2[conn]["Blue"]["X"].get())
-
-                # out_dict[conn]["Red"]["R"].set(f"{np.real(RR2-RR1):.4f}")
-                # out_dict[conn]["Red"]["X"].set(f"{np.real(RX2-RX1):.4f}")
-                # out_dict[conn]["White"]["R"].set(f"{np.real(WR2-WR1):.4f}")
-                # out_dict[conn]["White"]["X"].set(f"{np.real(WX2-WX1):.4f}")
-                # out_dict[conn]["Blue"]["R"].set(f"{np.real(BR2-BR1):.4f}")
-                # out_dict[conn]["Blue"]["X"].set(f"{np.real(BX2-BX1):.4f}")
-        # except:
-        #     pass
         
     def validate_angle(self, P):
         if P == "":
