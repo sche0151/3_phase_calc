@@ -187,7 +187,7 @@ class simulator(tk.Frame):
 # ------------------------
 class SelectionFrame(tk.Frame):
     def __init__(self, parent, controller: simulator):
-        super().__init__(parent, padx=300, pady=50)
+        super().__init__(parent, padx=150, pady=50)
         self.parent = parent
         self.controller = controller
 

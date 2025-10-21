@@ -28,6 +28,11 @@ class App(tk.Tk):
 
 
         # --- Storing references to useful variable things you know ---
+        self.defaults = {
+            "constant_dir": "./",
+            "save_dir": "./",
+            "load_dir": "./"
+        }
         self.frames = {}
         self.frames_buttons = {}
         self.total_Z = {
@@ -46,7 +51,7 @@ class App(tk.Tk):
         }
         self.target_entries = {}
         self.difference_entries = {}
-        self.constants = {
+        self.default_constants = {
             "RL50kA": {
                 "copper": {
                     "R": 0.015,
@@ -198,7 +203,7 @@ class App(tk.Tk):
             }
         }
 
-        # --- Floating Impedance Display
+        # --- Floating Impedance Display ---
         self.impedance_window = self.open_secondary_window()
 
         # --- Top Menu Bar ---
@@ -219,7 +224,7 @@ class App(tk.Tk):
         container.grid_columnconfigure(0, weight=1)
 
         # Initialize all screens
-        for F in (calculator, simulator, informer):
+        for F in (calculator, simulator, calibrator, informer):
             frame = F(container, controller=self)
             self.frames[F] = frame
             # Grid once so Tk remembers row/col/sticky, then hide it.
@@ -257,14 +262,6 @@ class App(tk.Tk):
             width=10
         ).pack(side="left", padx=2)
 
-        tk.Button(
-            self.top_frame,
-            text="Update Constants",
-            command=lambda: self.load_constants(),
-            wraplength=60,
-            height=2,
-            width=10
-        ).pack(side="left", padx=2)
         # Show the Calculator screen first
         self.show_frame(calculator)
 
@@ -358,7 +355,7 @@ class App(tk.Tk):
 
         try:
             loaded_vals = pd.read_excel(file_path)
-            self.restore_values(sim.material_vals, loaded_vals)
+            self.restore_values(self.material_vals, loaded_vals)
             self.refresh_all_graphics()
             messagebox.showinfo("Success", f"Loaded material values from:\n{file_path}")
         except Exception as e:
@@ -382,6 +379,8 @@ class App(tk.Tk):
                     self.restore_values(d[key], val)
                 elif hasattr(d[key], "set"):
                     d[key].set(val)
+
+
 
     def refresh_all_graphics(self):
         sim = self.frames[simulator]

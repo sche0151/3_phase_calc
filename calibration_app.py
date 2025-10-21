@@ -1,15 +1,172 @@
 import tkinter as tk
-from tkinter import messagebox
-from tkinter import filedialog
-from scipy.optimize import least_squares
+from tkinter import messagebox, filedialog, ttk
 import math, cmath
 import numpy as np
 from simulator_app import simulator
+import json
+
+def validate_constants(data: dict) -> tuple[bool, str]:
+    try:
+        # Basic required groups (adapt to your needs)
+        for k in ["RL50kA", "RL20kA", "RL8kA", "RLRedInduct", "RBank", "RL76MC", "RLTower", "RLWheel"]:
+            if k not in data:
+                return False, f"Missing top-level key: {k}"
+
+        # Example validations:
+
+        # RL50kA: materials with float R/X
+        for material, vals in data["RL50kA"].items():
+            for key in ("R", "X"):
+                if key not in vals or not isinstance(vals[key], (int, float)):
+                    return False, f"RL50kA.{material}.{key} must be a number"
+
+        # RL20kA: R/W/B each with arrays of same length
+        for phase in ("R", "W", "B"):
+            grp = data["RL20kA"][phase]
+            for required in ("turns", "R", "X"):
+                if required not in grp or not isinstance(grp[required], list):
+                    return False, f"RL20kA.{phase}.{required} must be a list"
+            n = len(grp["turns"])
+            if len(grp["R"]) != n or len(grp["X"]) != n:
+                return False, f"RL20kA.{phase} lists must be equal length"
+            # numbers only
+            for arrname in ("turns", "R", "X"):
+                if not all(isinstance(v, (int, float)) and math.isfinite(v) for v in grp[arrname]):
+                    return False, f"RL20kA.{phase}.{arrname} must be finite numbers"
+
+        # check RL8kA
+        for phase in ("R", "W", "B"):
+            grp = data["RL8kA"][phase]
+            for required in ("turns", "R", "X"):
+                if required not in grp or not isinstance(grp[required], list):
+                    return False, f"RL8kA.{phase}.{required} must be a list"
+            n = len(grp["turns"])
+            if len(grp["R"]) != n or len(grp["X"]) != n:
+                return False, f"RL8kA.{phase} lists must be equal length"
+            
+        # check Red inductance
+        for phase in ("R", "W", "B"):
+            grp = data["RLRedInduct"][phase]
+            for required in ("taps", "R", "X"):
+                if required not in grp or not isinstance(grp[required], list):
+                    return False, f"RLRedInduct.{phase}.{required} must be a list"
+            n = len(grp["taps"])
+            if len(grp["R"]) != n or len(grp["X"]) != n:
+                return False, f"RLRedInduct.{phase} lists must be equal length"
+            
+        # check Resistor Bank
+        for phase in ("R", "W", "B"):
+            grp = data["RBank"][phase]
+            for required in ("switch", "R", "siemens"):
+                if required not in grp or not isinstance(grp[required], list):
+                    return False, f"RBank.{phase}.{required} must be a list"
+            n = len(grp["switch"])
+            if len(grp["R"]) != n or len(grp["siemens"]) != n:
+                return False, f"RBank.{phase} lists must be equal length"
+            
+        # check RL76MC
+        for phase in ("R", "W", "B"):
+            for required in ("copper", "monel76"):
+                for key in ("R", "X"):
+                    grp = data["RL76MC"][phase][required]
+                    if key not in grp or not isinstance(grp[key], (int, float)):
+                        return False, f"RL76MC.{phase}{required}.{key} must be a number"
+                        
+        # check RLTower
+        for phase in ("R", "W", "B"):
+            for key in ("R", "X"):
+                grp = data["RLTower"][phase]
+                if key not in grp or not isinstance(grp[key], (int, float)):
+                    return False, f"RL50kA.{phase}{required}.{key} must be a number"
+                
+        # check Wheel
+        for phase in ("R", "W", "B"):
+            grp = data["RLWheel"][phase]
+            for required in ("turns", "R", "X"):
+                if required not in grp or not isinstance(grp[required], list):
+                    return False, f"RLWheel.{phase}.{required} must be a list"
+            n = len(grp["turns"])
+            if len(grp["R"]) != n or len(grp["X"]) != n:
+                return False, f"RLWheel.{phase} lists must be equal length"
+
+        # Example: ensure numbers elsewhere are finite if present
+        def _walk(o):
+            if isinstance(o, dict):
+                for v in o.values(): _walk(v)
+            elif isinstance(o, list):
+                for v in o: _walk(v)
+            elif isinstance(o, (int, float)):
+                if not math.isfinite(o): raise ValueError("Non-finite number found")
+        _walk(data)
+
+        return True, "OK"
+    except Exception as e:
+        return False, f"Validation error: {e}"
+
+# ---------- Tree <-> Python conversion helpers ----------
+def insert_into_tree(tree, parent, key, value):
+    """Insert node; return item id. Dicts/lists become branches, scalars become leaves."""
+    if isinstance(value, dict):
+        iid = tree.insert(parent, "end", text=str(key), values=("<dict>",))
+        for k, v in value.items():
+            insert_into_tree(tree, iid, k, v)
+        return iid
+    elif isinstance(value, list):
+        iid = tree.insert(parent, "end", text=str(key), values=("<list>",))
+        for idx, v in enumerate(value):
+            insert_into_tree(tree, iid, idx, v)
+        return iid
+    else:
+        # leaf (scalar)
+        return tree.insert(parent, "end", text=str(key), values=(repr(value),))
+
+def tree_to_obj(tree, item):
+    """Reconstruct Python object from a branch."""
+    # If leaf: value in first value column
+    values = tree.item(item, "values")
+    children = tree.get_children(item)
+
+    # dict if children keys are non-numeric labels
+    # list if children keys are ints 0..N-1 (simple heuristic)
+    if children:
+        keys = []
+        for c in children:
+            label = tree.item(c, "text")
+            keys.append(label)
+
+        is_list = False
+        try:
+            idxs = [int(k) for k in keys]
+            is_list = (sorted(idxs) == list(range(len(idxs))))
+        except ValueError:
+            is_list = False
+
+        if is_list:
+            return [tree_to_obj(tree, c) for c in children]
+        else:
+            out = {}
+            for c in children:
+                out[tree.item(c, "text")] = tree_to_obj(tree, c)
+            return out
+    else:
+        # scalar leaf: parse repr back to python
+        raw = values[0] if values else ""
+        try:
+            return eval(raw, {"__builtins__": {}})
+        except Exception:
+            # fallback to string
+            return raw
+
+def rebuild_from_tree(tree):
+    root_children = tree.get_children("")
+    if len(root_children) != 1:
+        raise ValueError("Expected a single root")
+    return tree_to_obj(tree, root_children[0])
 
 class calibrator(tk.Frame):
     def __init__(self, parent, controller):
         super().__init__(parent)
-        self.name = "Calibration Page"
+        self.name = "Settings"
         self.controller = controller
 
         try:
@@ -17,14 +174,17 @@ class calibrator(tk.Frame):
         except:
             print("Starting in testing mode")
 
-        self.button_frame = tk.Frame(self)
+        self.body_frame = tk.Frame(self)
+        self.body_frame.pack(ipadx=20, ipady=20)
+
+        self.button_frame = tk.Frame(self.body_frame)
         self.button_frame.pack(
             side="top",
             ipadx=20,
             ipady=20
         )
-        self.button_frame.rowconfigure((0, 1), weight=1)
-        self.button_frame.columnconfigure(0, weight=1)
+        self.button_frame.rowconfigure((0, 1, 2), weight=1)
+        self.button_frame.columnconfigure((0, 1, 2), weight=1)
 
         # ------------
         #   Buttons
@@ -32,7 +192,8 @@ class calibrator(tk.Frame):
         self.save_button = tk.Button(
             self.button_frame,
             text="Save Component Values",
-            width=20
+            width=20,
+            command = lambda: self.on_export()
         )
         self.save_button.grid(
             row=0,
@@ -42,19 +203,134 @@ class calibrator(tk.Frame):
         self.load_button = tk.Button(
             self.button_frame,
             text="Load Component Values",
-            width=20
+            width=20,
+            command = lambda: self.on_import()
         )
         self.load_button.grid(
-            row=1,
-            column=0,
+            row=0,
+            column=1,
         )
 
-    def save_config(self):
-        output = [
-            self.sim_app.entries,
-            self.sim_app.radio_vars,
-            self.sim_app.enabled
-        ]
+        self.set_default_button = tk.Button(
+            self.button_frame,
+            text="Set as Default",
+            width=20,
+            command = lambda: self.update_default()
+        )
+        self.set_default_button.grid(
+            row=0,
+            column=2
+        )
+
+        # ------------
+        #   Tree diagram
+        # ------------
+        self.tree = ttk.Treeview(
+            self.body_frame,
+            columns=("value",),
+            show="tree headings"
+        )
+        self.tree.heading(
+            "#0",
+            text="Key / Index"
+        )
+        self.tree.heading(
+            "value",
+            text="Value"
+        )
+        self.tree.pack(
+            side="top",
+            fill="both",
+            expand=True,
+            padx=10,
+            pady=10
+        )
+
+    # ------------------------
+    # Functions
+    # ------------------------
+    def refresh_tree(self, data):
+        self.tree.delete(*self.tree.get_children(""))
+        insert_into_tree(self.tree, "", "constants", data)
+        self.tree.expand(self.tree.get_children("")[0])
+
+    def on_double_click(self, event):
+        item = self.tree.identify_row(event.y)
+        if not item: return
+        # Only allow editing leaves (no children)
+        if self.tree.get_children(item): return
+        x, y, w, h = self.tree.bbox(item, column="value")
+        if w <= 0: return
+
+        old = self.tree.set(item, "value")
+        entry = tk.Entry(self)
+        entry.insert(0, old)
+        entry.select_range(0, "end")
+        entry.focus()
+        entry.place(x=x + self.tree.winfo_rootx() - self.winfo_rootx(),
+                    y=y + self.tree.winfo_rooty() - self.winfo_rooty(),
+                    width=w, height=h)
+
+        def commit(ev=None):
+            newval = entry.get()
+            entry.destroy()
+            self.tree.set(item, "value", newval)
+
+        def cancel(ev=None):
+            entry.destroy()
+
+        entry.bind("<Return>", commit)
+        entry.bind("<Escape>", cancel)
+
+    def on_import(self):
+        path = filedialog.askopenfilename(filetypes=[("JSON files","*.json")])
+        if not path: return
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                candidate = json.load(f)
+            ok, msg = validate_constants(candidate)
+            if not ok:
+                messagebox.showerror("Validation failed", msg); return
+            self.data = candidate
+            self.refresh_tree()
+            messagebox.showinfo("Imported", f"Loaded {path}")
+        except Exception as e:
+            messagebox.showerror("Error", str(e))
+
+    def on_export(self):
+        # Rebuild from tree then validate then write
+        try:
+            candidate = rebuild_from_tree(self.tree)["constants"]
+            ok, msg = validate_constants(candidate)
+            if not ok:
+                messagebox.showerror("Validation failed", msg); return
+            path = filedialog.asksaveasfilename(defaultextension=".json",
+                                                filetypes=[("JSON files","*.json")])
+            if not path: return
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(candidate, f, indent=4)
+            messagebox.showinfo("Exported", f"Saved to {path}")
+        except Exception as e:
+            messagebox.showerror("Error", str(e))
+
+    def on_validate(self):
+        try:
+            candidate = rebuild_from_tree(self.tree)["constants"]
+            ok, msg = validate_constants(candidate)
+            if ok: messagebox.showinfo("Validation", "OK")
+            else:  messagebox.showerror("Validation failed", msg)
+        except Exception as e:
+            messagebox.showerror("Error", str(e))
+
+    def on_save_mem(self):
+        try:
+            self.data = rebuild_from_tree(self.tree)["constants"]
+            ok, msg = validate_constants(self.data)
+            if not ok:
+                messagebox.showerror("Validation failed", msg); return
+            messagebox.showinfo("Saved", "In-memory constants updated.")
+        except Exception as e:
+            messagebox.showerror("Error", str(e))
 
 # ------------------------
 # Run Locally (for testing this file directly)
@@ -62,7 +338,6 @@ class calibrator(tk.Frame):
 if __name__ == "__main__":
     root = tk.Tk()
     root.title("Refactored Simulator")
-    temp = tk.Tk()
-    app = calibrator(root, temp)
+    app = calibrator(root, root)
     app.pack(fill="both", expand=True)
     root.mainloop()
