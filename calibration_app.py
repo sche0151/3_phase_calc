@@ -1,5 +1,5 @@
 import tkinter as tk
-from tkinter import messagebox, filedialog, ttk
+from tkinter import messagebox, filedialog, ttk, simpledialog
 import math, cmath
 import numpy as np
 from simulator_app import simulator
@@ -185,7 +185,7 @@ class calibrator(tk.Frame):
             ipady=20
         )
         self.button_frame.rowconfigure((0, 1), weight=1)
-        self.button_frame.columnconfigure((0, 1), weight=1)
+        self.button_frame.columnconfigure((0, 1, 2, 3), weight=1)
 
         # ------------
         #   Buttons
@@ -212,10 +212,37 @@ class calibrator(tk.Frame):
             column=1,
         )
 
+        self.load_button = tk.Button(
+            self.button_frame,
+            text="Add Entry",
+            width=10,
+            command = lambda: self.on_add_leaf()
+        )
+        self.load_button.grid(
+            row=0,
+            column=2,
+        )
+
+        self.load_button = tk.Button(
+            self.button_frame,
+            text="Remove entry",
+            width=10,
+            command = lambda: self.on_delete_selected()
+        )
+        self.load_button.grid(
+            row=0,
+            column=3,
+        )
+
         # ------------
         #   Tree diagram
         # ------------
-        self.tree = ttk.Treeview(self.body_frame, columns=("value",), show="tree headings")
+        self.tree = ttk.Treeview(
+            self.body_frame,
+            columns=("value",),
+            show="tree headings",
+            height=30
+        )
         self.tree.heading("#0", text="Key / Index")
         self.tree.heading("value", text="Value")
         self.tree.pack(fill="both")
@@ -264,11 +291,11 @@ class calibrator(tk.Frame):
         try:
             with open(path, "r", encoding="utf-8") as f:
                 candidate = json.load(f)
-            ok, msg = self.validate_constants(candidate)
+            ok, msg = validate_constants(candidate)
             if not ok:
                 messagebox.showerror("Validation failed", msg); return
-            self.data = candidate
-            self.refresh_tree()
+            self.controller.constant = candidate
+            self.refresh_tree(self.controller.constant)
             messagebox.showinfo("Imported", f"Loaded {path}")
         except Exception as e:
             messagebox.showerror("Error", str(e))
@@ -298,15 +325,130 @@ class calibrator(tk.Frame):
         except Exception as e:
             messagebox.showerror("Error", str(e))
 
-    def on_save_mem(self):
+    def item_path(self, item):
+        """Return path from root labels, e.g. ['constants','RL20kA','R','R', 3]"""
+        path = []
+        cur = item
+        while cur:
+            text = self.tree.item(cur, "text")
+            # convert list indices "0","1",... to int when possible
+            try:
+                text = int(text)
+            except Exception:
+                pass
+            path.append(text)
+            cur = self.tree.parent(cur)
+        path.reverse()
+        return path  # starts with 'constants'
+
+    def resolve_parent(self, path, data):
+        """Return (parent_obj, last_key_or_index). If path points to the root, returns (None, None)."""
+        if len(path) <= 1:  # only 'constants'
+            return None, None
+        obj = data
+        for p in path[1:-1]:  # skip 'constants', stop at parent
+            obj = obj[p]
+        return obj, path[-1]
+    
+    def on_add_leaf(self):
+        sel = self.tree.selection()
+        if not sel:
+            messagebox.showwarning("Add leaf", "Select a parent node first.")
+            return
+        item = sel[0]
+        # If a leaf is selected, promote parent as the insertion point
+        parent_item = item if self.tree.get_children(item) else self.tree.parent(item)
+        if not parent_item:
+            messagebox.showwarning("Add leaf", "Select a valid parent node.")
+            return
+
+        parent_path = self.item_path(parent_item)
+        # Resolve the parent object
+        target = self.controller.constants
+        for key in parent_path[1:]:  # skip 'constants'
+            target = target[key]
+
+        # Dict parent: ask for key and value
+        if isinstance(target, dict):
+            key = simpledialog.askstring("Add leaf", "Key for new leaf (e.g. R, X, material):", parent=self)
+            if key is None or key == "":
+                return
+            if key in target:
+                messagebox.showerror("Add leaf", f"Key '{key}' already exists.")
+                return
+            raw_val = simpledialog.askstring("Add leaf", "Value (Python literal, e.g. 1.23, 'text', [1,2]):", parent=self)
+            if raw_val is None:
+                return
+            try:
+                val = ast.literal_eval(raw_val)
+            except Exception:
+                val = raw_val  # keep as string if not a literal
+            target[key] = val
+            self.refresh_tree()
+            # Expand the parent so the new leaf is visible
+            self.tree.item(parent_item, open=True)
+
+        # List parent: ask for index (optional) and value
+        elif isinstance(target, list):
+            idx_str = simpledialog.askstring("Add leaf", f"Index (0..{len(target)}), empty = append:", parent=self)
+            if idx_str in (None, ""):
+                insert_at = len(target)
+            else:
+                try:
+                    insert_at = int(idx_str)
+                except Exception:
+                    messagebox.showerror("Add leaf", "Index must be an integer.")
+                    return
+                if not (0 <= insert_at <= len(target)):
+                    messagebox.showerror("Add leaf", f"Index out of range (0..{len(target)}).")
+                    return
+            raw_val = simpledialog.askstring("Add leaf", "Value (Python literal):", parent=self)
+            if raw_val is None:
+                return
+            try:
+                val = ast.literal_eval(raw_val)
+            except Exception:
+                val = raw_val
+            target.insert(insert_at, val)
+            self.refresh_tree()
+            self.tree.item(parent_item, open=True)
+        else:
+            messagebox.showerror("Add leaf", "Selected parent is a scalar; pick a dict or list node.")
+
+    def on_delete_selected(self):
+        sel = self.tree.selection()
+        if not sel:
+            messagebox.showwarning("Delete", "Select a leaf to delete.")
+            return
+        item = sel[0]
+        # Only delete leaves (no children)
+        if self.tree.get_children(item):
+            messagebox.showwarning("Delete", "Selected item is not a leaf.")
+            return
+
+        path = self.item_path(item)             # e.g. ['constants','RL20kA','R','R',3]
+        parent, key = self.resolve_parent(path, self.controller.constants) # parent is dict/list; key is index or dict key
+        if parent is None:
+            messagebox.showerror("Delete", "Cannot delete the root.")
+            return
+
+        # Confirm
+        label = self.tree.item(item, "text")
+        if not messagebox.askyesno("Confirm delete", f"Delete leaf '{label}'?"):
+            return
+
         try:
-            self.data = rebuild_from_tree(self.tree)["constants"]
-            ok, msg = validate_constants(self.data)
-            if not ok:
-                messagebox.showerror("Validation failed", msg); return
-            messagebox.showinfo("Saved", "In-memory constants updated.")
+            if isinstance(parent, dict):
+                del parent[key]
+            elif isinstance(parent, list):
+                # key should be an int index
+                parent.pop(key)
+            else:
+                messagebox.showerror("Delete", "Invalid parent type.")
+                return
+            self.refresh_tree()
         except Exception as e:
-            messagebox.showerror("Error", str(e))
+            messagebox.showerror("Delete", f"Failed: {e}")
 
 # ------------------------
 # Run Locally (for testing this file directly)
