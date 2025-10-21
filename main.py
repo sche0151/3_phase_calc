@@ -8,6 +8,139 @@ from information_app import informer
 import json
 import pandas as pd
 import openpyxl
+import os, tempfile, shutil
+from pathlib import Path
+
+DEFAULTS = {
+            "constant_dir": "./",
+            "save_dir": "./",
+            "load_dir": "./"
+        }
+
+def get_config_path():
+    return "settings.json"
+
+def load_settings() -> dict:
+    path = get_config_path()
+    if not path.exists():
+        return DEFAULTS.copy()
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        # shallow merge defaults (keeps new keys)
+        merged = DEFAULTS | data
+        return merged
+    except Exception:
+        # if corrupt, fall back to defaults
+        return DEFAULTS.copy()
+
+def atomic_write_json(path: Path, data: dict):
+    tmp = Path(tempfile.mkstemp(prefix=path.name, dir=str(path.parent))[1])
+    try:
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2)
+        shutil.move(str(tmp), str(path))  # atomic on same filesystem
+    finally:
+        if tmp.exists():
+            tmp.unlink(missing_ok=True)
+
+def validate_constants(data: dict) -> tuple[bool, str]:
+    try:
+        # Basic required groups (adapt to your needs)
+        for k in ["RL50kA", "RL20kA", "RL8kA", "RLRedInduct", "RBank", "RL76MC", "RLTower", "RLWheel"]:
+            if k not in data:
+                return False, f"Missing top-level key: {k}"
+
+        # Example validations:
+
+        # RL50kA: materials with float R/X
+        for material, vals in data["RL50kA"].items():
+            for key in ("R", "X"):
+                if key not in vals or not isinstance(vals[key], (int, float)):
+                    return False, f"RL50kA.{material}.{key} must be a number"
+
+        # RL20kA: R/W/B each with arrays of same length
+        for phase in ("R", "W", "B"):
+            grp = data["RL20kA"][phase]
+            for required in ("turns", "R", "X"):
+                if required not in grp or not isinstance(grp[required], list):
+                    return False, f"RL20kA.{phase}.{required} must be a list"
+            n = len(grp["turns"])
+            if len(grp["R"]) != n or len(grp["X"]) != n:
+                return False, f"RL20kA.{phase} lists must be equal length"
+            # numbers only
+            for arrname in ("turns", "R", "X"):
+                if not all(isinstance(v, (int, float)) and math.isfinite(v) for v in grp[arrname]):
+                    return False, f"RL20kA.{phase}.{arrname} must be finite numbers"
+
+        # check RL8kA
+        for phase in ("R", "W", "B"):
+            grp = data["RL8kA"][phase]
+            for required in ("turns", "R", "X"):
+                if required not in grp or not isinstance(grp[required], list):
+                    return False, f"RL8kA.{phase}.{required} must be a list"
+            n = len(grp["turns"])
+            if len(grp["R"]) != n or len(grp["X"]) != n:
+                return False, f"RL8kA.{phase} lists must be equal length"
+            
+        # check Red inductance
+        for phase in ("R", "W", "B"):
+            grp = data["RLRedInduct"][phase]
+            for required in ("taps", "R", "X"):
+                if required not in grp or not isinstance(grp[required], list):
+                    return False, f"RLRedInduct.{phase}.{required} must be a list"
+            n = len(grp["taps"])
+            if len(grp["R"]) != n or len(grp["X"]) != n:
+                return False, f"RLRedInduct.{phase} lists must be equal length"
+            
+        # check Resistor Bank
+        for phase in ("R", "W", "B"):
+            grp = data["RBank"][phase]
+            for required in ("switch", "R", "siemens"):
+                if required not in grp or not isinstance(grp[required], list):
+                    return False, f"RBank.{phase}.{required} must be a list"
+            n = len(grp["switch"])
+            if len(grp["R"]) != n or len(grp["siemens"]) != n:
+                return False, f"RBank.{phase} lists must be equal length"
+            
+        # check RL76MC
+        for phase in ("R", "W", "B"):
+            for required in ("copper", "monel76"):
+                for key in ("R", "X"):
+                    grp = data["RL76MC"][phase][required]
+                    if key not in grp or not isinstance(grp[key], (int, float)):
+                        return False, f"RL76MC.{phase}{required}.{key} must be a number"
+                        
+        # check RLTower
+        for phase in ("R", "W", "B"):
+            for key in ("R", "X"):
+                grp = data["RLTower"][phase]
+                if key not in grp or not isinstance(grp[key], (int, float)):
+                    return False, f"RL50kA.{phase}{required}.{key} must be a number"
+                
+        # check Wheel
+        for phase in ("R", "W", "B"):
+            grp = data["RLWheel"][phase]
+            for required in ("turns", "R", "X"):
+                if required not in grp or not isinstance(grp[required], list):
+                    return False, f"RLWheel.{phase}.{required} must be a list"
+            n = len(grp["turns"])
+            if len(grp["R"]) != n or len(grp["X"]) != n:
+                return False, f"RLWheel.{phase} lists must be equal length"
+
+        # Example: ensure numbers elsewhere are finite if present
+        def _walk(o):
+            if isinstance(o, dict):
+                for v in o.values(): _walk(v)
+            elif isinstance(o, list):
+                for v in o: _walk(v)
+            elif isinstance(o, (int, float)):
+                if not math.isfinite(o): raise ValueError("Non-finite number found")
+        _walk(data)
+
+        return True, "OK"
+    except Exception as e:
+        return False, f"Validation error: {e}"
 
 class App(tk.Tk):
     def __init__(self):
@@ -28,11 +161,6 @@ class App(tk.Tk):
 
 
         # --- Storing references to useful variable things you know ---
-        self.defaults = {
-            "constant_dir": "./",
-            "save_dir": "./",
-            "load_dir": "./"
-        }
         self.frames = {}
         self.frames_buttons = {}
         self.total_Z = {
@@ -202,6 +330,20 @@ class App(tk.Tk):
                 }
             }
         }
+        self.constants = {}
+
+        # --- try to load default values ---
+        self.settings = load_settings()
+
+        try:
+            with open(self.settings["default_dir"], "r", encoding="utf-8") as f:
+                candidate = json.load(f)
+            ok, msg = validate_constants(candidate)
+            if not ok:
+                messagebox.showerror("Validation failed", msg); return
+            self.constants = candidate
+        except:
+            self.constants = self.default_constants
 
         # --- Floating Impedance Display ---
         self.impedance_window = self.open_secondary_window()

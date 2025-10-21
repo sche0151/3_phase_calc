@@ -5,103 +5,7 @@ import numpy as np
 from simulator_app import simulator
 import json
 
-def validate_constants(data: dict) -> tuple[bool, str]:
-    try:
-        # Basic required groups (adapt to your needs)
-        for k in ["RL50kA", "RL20kA", "RL8kA", "RLRedInduct", "RBank", "RL76MC", "RLTower", "RLWheel"]:
-            if k not in data:
-                return False, f"Missing top-level key: {k}"
 
-        # Example validations:
-
-        # RL50kA: materials with float R/X
-        for material, vals in data["RL50kA"].items():
-            for key in ("R", "X"):
-                if key not in vals or not isinstance(vals[key], (int, float)):
-                    return False, f"RL50kA.{material}.{key} must be a number"
-
-        # RL20kA: R/W/B each with arrays of same length
-        for phase in ("R", "W", "B"):
-            grp = data["RL20kA"][phase]
-            for required in ("turns", "R", "X"):
-                if required not in grp or not isinstance(grp[required], list):
-                    return False, f"RL20kA.{phase}.{required} must be a list"
-            n = len(grp["turns"])
-            if len(grp["R"]) != n or len(grp["X"]) != n:
-                return False, f"RL20kA.{phase} lists must be equal length"
-            # numbers only
-            for arrname in ("turns", "R", "X"):
-                if not all(isinstance(v, (int, float)) and math.isfinite(v) for v in grp[arrname]):
-                    return False, f"RL20kA.{phase}.{arrname} must be finite numbers"
-
-        # check RL8kA
-        for phase in ("R", "W", "B"):
-            grp = data["RL8kA"][phase]
-            for required in ("turns", "R", "X"):
-                if required not in grp or not isinstance(grp[required], list):
-                    return False, f"RL8kA.{phase}.{required} must be a list"
-            n = len(grp["turns"])
-            if len(grp["R"]) != n or len(grp["X"]) != n:
-                return False, f"RL8kA.{phase} lists must be equal length"
-            
-        # check Red inductance
-        for phase in ("R", "W", "B"):
-            grp = data["RLRedInduct"][phase]
-            for required in ("taps", "R", "X"):
-                if required not in grp or not isinstance(grp[required], list):
-                    return False, f"RLRedInduct.{phase}.{required} must be a list"
-            n = len(grp["taps"])
-            if len(grp["R"]) != n or len(grp["X"]) != n:
-                return False, f"RLRedInduct.{phase} lists must be equal length"
-            
-        # check Resistor Bank
-        for phase in ("R", "W", "B"):
-            grp = data["RBank"][phase]
-            for required in ("switch", "R", "siemens"):
-                if required not in grp or not isinstance(grp[required], list):
-                    return False, f"RBank.{phase}.{required} must be a list"
-            n = len(grp["switch"])
-            if len(grp["R"]) != n or len(grp["siemens"]) != n:
-                return False, f"RBank.{phase} lists must be equal length"
-            
-        # check RL76MC
-        for phase in ("R", "W", "B"):
-            for required in ("copper", "monel76"):
-                for key in ("R", "X"):
-                    grp = data["RL76MC"][phase][required]
-                    if key not in grp or not isinstance(grp[key], (int, float)):
-                        return False, f"RL76MC.{phase}{required}.{key} must be a number"
-                        
-        # check RLTower
-        for phase in ("R", "W", "B"):
-            for key in ("R", "X"):
-                grp = data["RLTower"][phase]
-                if key not in grp or not isinstance(grp[key], (int, float)):
-                    return False, f"RL50kA.{phase}{required}.{key} must be a number"
-                
-        # check Wheel
-        for phase in ("R", "W", "B"):
-            grp = data["RLWheel"][phase]
-            for required in ("turns", "R", "X"):
-                if required not in grp or not isinstance(grp[required], list):
-                    return False, f"RLWheel.{phase}.{required} must be a list"
-            n = len(grp["turns"])
-            if len(grp["R"]) != n or len(grp["X"]) != n:
-                return False, f"RLWheel.{phase} lists must be equal length"
-
-        # Example: ensure numbers elsewhere are finite if present
-        def _walk(o):
-            if isinstance(o, dict):
-                for v in o.values(): _walk(v)
-            elif isinstance(o, list):
-                for v in o: _walk(v)
-            elif isinstance(o, (int, float)):
-                if not math.isfinite(o): raise ValueError("Non-finite number found")
-        _walk(data)
-
-        return True, "OK"
-    except Exception as e:
-        return False, f"Validation error: {e}"
 
 # ---------- Tree <-> Python conversion helpers ----------
 def insert_into_tree(tree, parent, key, value):
@@ -183,8 +87,8 @@ class calibrator(tk.Frame):
             ipadx=20,
             ipady=20
         )
-        self.button_frame.rowconfigure((0, 1, 2), weight=1)
-        self.button_frame.columnconfigure((0, 1, 2), weight=1)
+        self.button_frame.rowconfigure((0, 1), weight=1)
+        self.button_frame.columnconfigure((0, 1), weight=1)
 
         # ------------
         #   Buttons
@@ -211,17 +115,6 @@ class calibrator(tk.Frame):
             column=1,
         )
 
-        self.set_default_button = tk.Button(
-            self.button_frame,
-            text="Set as Default",
-            width=20,
-            command = lambda: self.update_default()
-        )
-        self.set_default_button.grid(
-            row=0,
-            column=2
-        )
-
         # ------------
         #   Tree diagram
         # ------------
@@ -245,6 +138,9 @@ class calibrator(tk.Frame):
             padx=10,
             pady=10
         )
+
+        self.tree.bind("<Double-1>", self.on_double_click)
+        self.refresh_tree(self.controller.constants)
 
     # ------------------------
     # Functions
@@ -288,7 +184,7 @@ class calibrator(tk.Frame):
         try:
             with open(path, "r", encoding="utf-8") as f:
                 candidate = json.load(f)
-            ok, msg = validate_constants(candidate)
+            ok, msg = self.validate_constants(candidate)
             if not ok:
                 messagebox.showerror("Validation failed", msg); return
             self.data = candidate
