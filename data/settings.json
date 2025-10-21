@@ -1,0 +1,7 @@
+{
+    "constant_dir": "/",
+    "save_dir": "/",
+    "load_dir": "/",
+    "import_dir": "/data",
+    "export_dir": "/data"
+}

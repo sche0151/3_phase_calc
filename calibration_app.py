@@ -167,7 +167,7 @@ def rebuild_from_tree(tree):
 class calibrator(tk.Frame):
     def __init__(self, parent, controller):
         super().__init__(parent)
-        self.name = "Settings"
+        self.name = "Constants"
         self.controller = controller
 
         try:
@@ -176,7 +176,10 @@ class calibrator(tk.Frame):
             print("Starting in testing mode")
 
         self.body_frame = tk.Frame(self)
-        self.body_frame.pack()
+        self.body_frame.pack(
+            pady=(10,30),
+            ipady=30
+        )
 
         self.button_frame = tk.Frame(self.body_frame)
         self.button_frame.pack(
@@ -215,7 +218,7 @@ class calibrator(tk.Frame):
         self.load_button = tk.Button(
             self.button_frame,
             text="Add Entry",
-            width=10,
+            width=12,
             command = lambda: self.on_add_leaf()
         )
         self.load_button.grid(
@@ -225,8 +228,8 @@ class calibrator(tk.Frame):
 
         self.load_button = tk.Button(
             self.button_frame,
-            text="Remove entry",
-            width=10,
+            text="Remove Entry",
+            width=12,
             command = lambda: self.on_delete_selected()
         )
         self.load_button.grid(
@@ -257,7 +260,7 @@ class calibrator(tk.Frame):
         self.tree.configure(xscrollcommand=sb_x.set)
         
         # control the tree column (“#0”) width
-        self.tree.column("#0", width=160, minwidth=160, stretch=False)
+        self.tree.column("#0", width=260, minwidth=160, stretch=False)
         self.tree.heading("#0", text="Key / Index", anchor="w")
 
         # control the Value column; let this one stretch if you like
@@ -274,6 +277,7 @@ class calibrator(tk.Frame):
         self.tree.configure(yscrollcommand=sb_y.set)
 
         self.tree.bind("<Double-1>", self.on_double_click)
+        # self.tree.bind("<Enter>", self.on_enter)
         self.refresh_tree(self.controller.constants)
 
     # ------------------------
@@ -312,7 +316,10 @@ class calibrator(tk.Frame):
         entry.bind("<Escape>", cancel)
 
     def on_import(self):
-        path = filedialog.askopenfilename(filetypes=[("JSON files","*.json")])
+        path = filedialog.askopenfilename(
+            initialdir=self.controller.settings["import_dir"],
+            filetypes=[("JSON files","*.json")]
+        )
         if not path: return
         try:
             with open(path, "r", encoding="utf-8") as f:
@@ -336,8 +343,11 @@ class calibrator(tk.Frame):
             ok, msg = validate_constants(candidate)
             if not ok:
                 messagebox.showerror("Validation failed", msg); return
-            path = filedialog.asksaveasfilename(defaultextension=".json",
-                                                filetypes=[("JSON files","*.json")])
+            path = filedialog.asksaveasfilename(
+                initialdir=self.controller.settings["export_dir"],
+                defaultextension=".json",
+                filetypes=[("JSON files","*.json")]
+            )
             if not path: return
             with open(path, "w", encoding="utf-8") as f:
                 json.dump(candidate, f, indent=4)
@@ -365,6 +375,17 @@ class calibrator(tk.Frame):
             messagebox.showinfo("Saved", "In-memory constants updated.")
         except Exception as e:
             messagebox.showerror("Error", str(e))
+
+    def on_enter(self):
+        try:
+            candidate = rebuild_from_tree(self.tree)
+            ok, msg = validate_constants(candidate)
+            if not ok:
+                messagebox.showerror("Validation failed", msg); return
+            self.controller.constant = candidate
+        except Exception as e:
+            messagebox.showerror("Error", str(e))
+
 
     def item_path(self, item):
         """Return path from root labels, e.g. ['constants','RL20kA','R','R', 3]"""

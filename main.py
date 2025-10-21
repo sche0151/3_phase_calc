@@ -13,14 +13,17 @@ from pathlib import Path
 import math
 
 DEFAULTS = {
-            "constant_dir": "./",
-            "save_dir": "./",
-            "load_dir": "./"
+            "constant_dir": "/",
+            "save_dir": "/",
+            "load_dir": "/",
+            "import_dir": "/data",
+            "export_dir": "/data"
         }
 
 def get_config_path():
-    cfg_dir = Path("settings.json")
-    return cfg_dir
+    cfg_dir = Path("data")
+    cfg_dir.mkdir(parents=True, exist_ok=True)
+    return cfg_dir / "settings.json"
 
 def load_settings() -> dict:
     path = get_config_path()
@@ -53,8 +56,6 @@ def validate_constants(data: dict) -> tuple[bool, str]:
         for k in ["RL50kA", "RL20kA", "RL8kA", "RLRedInduct", "RBank", "RL76MC", "RLTower", "RLWheel"]:
             if k not in data:
                 return False, f"Missing top-level key: {k}"
-
-        # Example validations:
 
         # RL50kA: materials with float R/X
         for material, vals in data["RL50kA"].items():
@@ -152,7 +153,9 @@ class App(tk.Tk):
         self.configure(bg="lightgray")
         self.resizable(False, False)
 
-        self.tk_setPalette(background="lightgray",
+        # Base palette for classic Tk widgets
+        self.tk_setPalette(
+            background="lightgray",
             foreground="black",
             activeBackground="#ececec",
             activeForeground="black",
@@ -160,8 +163,19 @@ class App(tk.Tk):
             highlightColor="black",
             insertBackground="black",
             selectBackground="#c3c3c3",
-            selectForeground="black")
+            selectForeground="black"
+        )
 
+        # Classic tk.Entry defaults:
+        self.option_add('*Entry.background', 'white')             # enabled entries
+        self.option_add('*Entry.foreground', 'black')
+        self.option_add('*Entry.insertBackground', 'black')
+
+        # State-specific backgrounds (supported in many Tk 8.6+ builds)
+        self.option_add('*Entry.readonlyBackground', 'lightgray') # readonly entries
+        self.option_add('*Entry.disabledBackground', 'lightgray') # disabled entries
+        self.option_add('*Entry.disabledForeground', '#444444')
+        
         # --- Storing references to useful variable things you know ---
         self.frames = {}
         self.frames_buttons = {}

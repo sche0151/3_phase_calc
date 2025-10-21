@@ -58,7 +58,7 @@ class simulator(tk.Frame):
         tk.Button(self.nav_frame, text=" ", relief="ridge", state="disabled").pack(side="left", padx=5)
 
         # Container for page frames
-        self.page_container = tk.Frame(self, bg="blue")
+        self.page_container = tk.Frame(self)
         self.page_container.pack(fill="both", expand=True)
 
         # Register pages
