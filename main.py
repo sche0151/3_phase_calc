@@ -146,6 +146,15 @@ def validate_constants(data: dict) -> tuple[bool, str]:
     except Exception as e:
         return False, f"Validation error: {e}"
 
+def center_on_screen(win, w, h, xd=0, yd=0):
+    win.update_idletasks()  # ensure correct reqsize on some platforms
+    sw = win.winfo_screenwidth()
+    sh = win.winfo_screenheight()
+    x  = (sw - w) // 2
+    y  = (sh - h) // 3     # a bit above exact center feels nicer
+    print(w, h, sw, sh, x, y)
+    win.geometry(f"{w}x{h}+{x+xd}+{y+yd}")
+
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
@@ -419,6 +428,22 @@ class App(tk.Tk):
         self.show_frame(calculator)
 
         self.protocol("WM_DELETE_WINDOW", self.destroy)
+
+        center_on_screen(
+            self,
+            self.winfo_width(),
+            self.winfo_height(),
+            xd=-420,
+            yd=0
+        )
+
+        center_on_screen(
+            self.impedance_window,
+            self.impedance_window.winfo_reqwidth(),
+            self.impedance_window.winfo_reqheight(),
+            xd=420,
+            yd=0
+        )
 
 # ------------------------
 # Functions
