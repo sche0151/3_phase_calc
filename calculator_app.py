@@ -96,31 +96,21 @@ class calculator(tk.Frame):
             input=self.target_entries,
             n_connections=connections
         )
-
-        tk.Button(
-            self.measured_output_frame_outer, 
-            text="Calculate", command=lambda: self.calculate_minimise(self.measured_entries, self.measured_output_entries, connections)
-            ).pack(side="bottom", pady=5)
-        
-        tk.Button(
-            self.target_output_frame_outer, 
-            text="Calculate", command=lambda: self.calculate_minimise(self.target_entries, self.target_output_entries, connections)
-            ).pack(side="bottom", pady=5)
         
         self.difference_output_frame_outer = tk.LabelFrame(self, text="Difference Impedances")
         self.difference_output_frame_outer.pack(side="left", padx=10, pady=5, expand=True)
         self.difference_output_frame = tk.Frame(self.difference_output_frame_outer)
-        self.difference_output_frame.pack(side="top", expand=True)
+        # self.difference_output_frame.pack(side="top", expand=True)
         self.difference_entries = []   # list of dicts, one per connection
         self.difference_entries = self.build_output(
             parent=self.difference_output_frame,
             input=self.difference_entries,
             n_connections=connections
         )
-        tk.Button(
-            self.difference_output_frame_outer, 
-            text="Calculate", command=lambda: self.calculate_difference(self.measured_output_entries, self.target_output_entries, self.difference_entries, connections)
-            ).pack(side="bottom", pady=5)
+        # tk.Button(
+        #     self.difference_output_frame_outer, 
+        #     text="Calculate", command=lambda: self.calculate_difference(self.measured_output_entries, self.target_output_entries, self.difference_entries, connections)
+        #     ).pack(side="bottom", pady=5)
 
         self.populate(phases, connections)
 
@@ -146,16 +136,12 @@ class calculator(tk.Frame):
             entries = []
 
             # header row
-            tk.Label(frame, text="Conn").grid(row=0, column=0, padx=2, pady=2)
             tk.Label(frame, text=f"{v_text}").grid(row=0, column=1, padx=2, pady=2)
             tk.Label(frame, text=f"{i_text}").grid(row=0, column=2, padx=2, pady=2)
             tk.Label(frame, text="P.F.").grid(row=0, column=3, padx=2, pady=2)
 
             for i in range(n_connections):
                 row_idx = i + 1  # +1 to skip header
-
-                # connection label
-                tk.Label(frame, text=f"{i+1}").grid(row=row_idx, column=0, padx=2, pady=2)
 
                 # entries
                 v_entry = tk.Entry(frame, width=12)
@@ -199,10 +185,10 @@ class calculator(tk.Frame):
         entries = []
 
         # header row
-        tk.Label(parent, text="Conn").grid(row=0, column=0, padx=2, pady=2)
-        tk.Label(parent, text="Red phase").grid(row=0, column=2, padx=2, pady=2)
-        tk.Label(parent, text="White phase").grid(row=0, column=3, padx=2, pady=2)
-        tk.Label(parent, text="Blue phase").grid(row=0, column=4, padx=2, pady=2)       
+
+        tk.Label(parent, text="Red phase").grid(row=0, column=1, padx=2, pady=2)
+        tk.Label(parent, text="White phase").grid(row=0, column=2, padx=2, pady=2)
+        tk.Label(parent, text="Blue phase").grid(row=0, column=3, padx=2, pady=2)       
         
         for i in range(n_connections):  # up to any no. of connections
             row_entries = {}
@@ -214,43 +200,39 @@ class calculator(tk.Frame):
             zw_str = tk.StringVar(value="")
             zb_str = tk.StringVar(value="")
 
-            # Labels: Conn #
-            tk.Label(parent, text=f"{i+1}").grid(row=row_idx, column=0, padx=5, pady=2)
-
             # Labels: resistance or reactance
-            tk.Label(parent, text="R (mΩ)").grid(row=row_idx, column=1, padx=5, pady=2)
-            tk.Label(parent, text="X (mΩ)").grid(row=row_idx+1, column=1, padx=5, pady=2)
+            tk.Label(parent, text="R (mΩ)").grid(row=row_idx, column=0, padx=5, pady=2)
+            tk.Label(parent, text="X (mΩ)").grid(row=row_idx+1, column=0, padx=5, pady=2)
 
             # Red output
             row_entries["R"] = {}
             row_entries["R"]["R"] = tk.StringVar()
             row_entries["R"]["X"] = tk.StringVar()
             out_red_resistance = tk.Entry(parent, width=10, textvariable=row_entries["R"]["R"], state="readonly")
-            out_red_resistance.grid(row=row_idx, column=2, padx=5, pady=2)
+            out_red_resistance.grid(row=row_idx, column=1, padx=5, pady=2)
             out_red_reactance = tk.Entry(parent, width=10, textvariable=row_entries["R"]["X"], state="readonly")
-            out_red_reactance.grid(row=row_idx+1, column=2, padx=5, pady=2)
+            out_red_reactance.grid(row=row_idx+1, column=1, padx=5, pady=2)
 
             # White output
             row_entries["W"] = {}
             row_entries["W"]["R"] = tk.StringVar()
             row_entries["W"]["X"] = tk.StringVar()
             out_White_resistance = tk.Entry(parent, width=10, textvariable=row_entries["W"]["R"], state="readonly")
-            out_White_resistance.grid(row=row_idx, column=3, padx=5, pady=2)
+            out_White_resistance.grid(row=row_idx, column=2, padx=5, pady=2)
             out_White_reactance = tk.Entry(parent, width=10, textvariable=row_entries["W"]["X"], state="readonly")
-            out_White_reactance.grid(row=row_idx+1, column=3, padx=5, pady=2)
+            out_White_reactance.grid(row=row_idx+1, column=2, padx=5, pady=2)
 
             # Blue output
             row_entries["B"] = {}
             row_entries["B"]["R"] = tk.StringVar()
             row_entries["B"]["X"] = tk.StringVar()
             out_Blue_resistance = tk.Entry(parent, width=10, textvariable=row_entries["B"]["R"], state="readonly")
-            out_Blue_resistance.grid(row=row_idx, column=4, padx=5, pady=2)
+            out_Blue_resistance.grid(row=row_idx, column=3, padx=5, pady=2)
             out_Blue_reactance = tk.Entry(parent, width=10, textvariable=row_entries["B"]["X"], state="readonly")
-            out_Blue_reactance.grid(row=row_idx+1, column=4, padx=5, pady=2)
+            out_Blue_reactance.grid(row=row_idx+1, column=3, padx=5, pady=2)
 
             entries.append(row_entries)
-        
-        # print(entries)
+
         return entries
     
     def calculate_minimise(self, in_dict, out_dict, n_connections):
@@ -262,7 +244,7 @@ class calculator(tk.Frame):
         try:
             self.calculate_difference(self.measured_output_entries, self.target_output_entries, self.difference_entries, n_connections)
         except:
-            pass
+            print("Could not calculate difference properly")
 
 
     def minimise_calculation(self, in_dict, out_dict, n_connections):
@@ -326,11 +308,16 @@ class calculator(tk.Frame):
     def calculate_difference(self, in_dict1, in_dict2, out_dict, n_connections):
         for conn in range(n_connections):
             for phase in ("R", "W", "B"):
-                for Z in ("R", "X"):
-                    Z1 = float(in_dict1[conn][f"{phase}"][f"{Z}"].get())
-                    Z2 = float(in_dict2[conn][f"{phase}"][f"{Z}"].get())
-                    out_dict[conn][f"{phase}"][f"{Z}"].set(f"{np.real(Z2-Z1):.4f}")
-                    self.controller.difference_entries[f"{phase}"][f"{Z}"].set(f"{np.real(Z2-Z1):.4f}")
+                R1 = float(in_dict1[conn][f"{phase}"]["R"].get())
+                R2 = float(in_dict2[conn][f"{phase}"]["R"].get())
+                out_dict[conn][f"{phase}"]["R"].set(f"{np.real(R2-R1):.4f}")
+                self.difference_entries[conn][f"{phase}"]["R"].set(f"{np.real(R2-R1):.4f}")
+                
+                X1 = float(in_dict1[conn][f"{phase}"]["X"].get())
+                X2 = float(in_dict2[conn][f"{phase}"]["X"].get())
+                out_dict[conn][f"{phase}"]["X"].set(f"{np.imag(X2-X1):.4f}")
+                self.difference_entries[conn][f"{phase}"]["X"].set(f"{np.imag(X2-X1):.4f}")
+                print(f"{np.imag(X2-X1):.4f}")    
         
     def validate_angle(self, P):
         if P == "":

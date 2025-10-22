@@ -62,13 +62,13 @@ class simulator(tk.Frame):
         self.page_container.pack(fill="both", expand=True)
 
         # Register pages
-        self.add_page("Component Selection", SelectionFrame)
+        # self.add_page("Component Selection", SelectionFrame)
         self.add_page("50kA", RL50kAFrame)
         self.add_page("Inductor Cores", ComboFrame)
         self.add_page("Others", ComboFrame2)
 
         # Show first page
-        self.show_page("Component Selection")
+        self.show_page("50kA")
 
     def add_page(self, name, page_class):
         """Add a new simulation page and navigation button"""
@@ -149,8 +149,20 @@ class simulator(tk.Frame):
                 except:
                     pass
         
-        self.controller.total_Z[f"{phase}"]["resistance"].set(round(total_R, 4))
-        self.controller.total_Z[f"{phase}"]["reactance"].set(round(total_X, 4))
+            self.controller.total_Z[f"{phase}"]["resistance"].set(round(total_R, 4))
+            self.controller.total_Z[f"{phase}"]["reactance"].set(round(total_X, 4))
+
+            try:
+                self.update_difference(phase, total_R, total_X)
+            except:
+                pass
+
+    def update_difference(self, phase, total_R, total_X):
+        R_diff = float(self.controller.target_entries[f"{phase}"]["R"].get()) - total_R
+        X_diff = float(self.controller.target_entries[f"{phase}"]["X"].get()) - total_X
+
+        self.controller.difference_entries[f"{phase}"]["R"].set(round(-R_diff, 4))
+        self.controller.difference_entries[f"{phase}"]["X"].set(round(-X_diff, 4))
 
     def update_impedance_from_button(self):
         for phase in ("R", "W", "B"):
@@ -229,35 +241,6 @@ class SelectionFrame(tk.Frame):
                 state="readonly"
             )
             out_red_reactance.grid(row=row_idx+1, column=i, padx=5, pady=2)
-            
-        tk.Button(
-            self.target_frame, 
-            text="Calculate", command=lambda: self.calculate_target()
-            ).grid(row=self.target_frame.grid_size()[1], column=0, columnspan=4, pady=5)
-
-    def calculate_target(self):
-        # calculate target
-        diff = self.controller.controller.frames[calculator].difference_entries
-        try:
-            for i, phase in enumerate(("R", "W", "B")):
-                # if phase == "R":
-                #     phase_name = "Red"
-                # elif phase == "W":
-                #     phase_name = "White"
-                # elif phase == "B":
-                #     phase_name = "Blue"
-
-                R_old = self.controller.controller.total_Z[f"{phase}"]["resistance"].get()
-                R_diff = float(diff[0][f"{phase}"]["R"].get())
-                R_new = R_old + R_diff
-                self.controller.controller.target_entries[f"{phase}"]["R"].set(R_new)
-
-                X_old = self.controller.controller.total_Z[f"{phase}"]["reactance"].get()
-                X_diff = float(diff[0][f"{phase}"]["X"].get())
-                X_new = X_old + X_diff
-                self.controller.controller.target_entries[f"{phase}"]["X"].set(X_new)
-        except:
-            messagebox.showerror("Error", "Please perform prerequisite calculations")
 
 # ------------------------
 # 20kA/10kA/8kA/Red Inductance Page

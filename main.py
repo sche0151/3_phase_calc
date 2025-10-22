@@ -582,18 +582,26 @@ class App(tk.Tk):
         win.body_frame = tk.Frame(win)
         win.body_frame.grid_rowconfigure(0, weight=5)
         win.body_frame.grid_columnconfigure(0, weight=5)
-        win.body_frame.pack()
+        win.body_frame.pack(ipadx=5, ipady=5)
 
         win.impedance_frame = tk.Frame(win.body_frame)
-        win.impedance_frame.grid(row=0, column=0, ipadx=20, ipady=20)
+        win.impedance_frame.grid(row=0, column=0, ipadx=10, ipady=10)
         win.impedance_frame.grid_rowconfigure((0,1,2), weight=1)
         win.impedance_frame.grid_columnconfigure((0,1,2), weight=1)
 
-        win.check_frame = tk.LabelFrame(win.body_frame)
-        win.check_frame.grid(row=0, column=1, rowspan=2)
+        win.check_frame = tk.LabelFrame(win.body_frame, text="Enable Components")
+        win.check_frame.grid(row=0, column=1, rowspan=2, padx=5, pady=5)
 
         win.button_frame = tk.Frame(win.body_frame)
-        win.button_frame.grid(row=1, column=0)
+        win.button_frame.grid(row=1, column=0, pady=(0,20))
+
+        tk.Button(
+            win.button_frame, 
+            text="Calculate Target",
+            command=lambda: self.calculate_target(),
+            width=16,
+            height=2
+        ).pack()
 
         # --- impedance values right now ---
         for i, phase in enumerate(("R", "W", "B")):
@@ -679,6 +687,25 @@ class App(tk.Tk):
             win.reactance_display.grid(row=0, column=3)
         
         return win
+
+    def calculate_target(self):
+        # calculate target
+        diff = self.frames[calculator].difference_entries
+        try:
+            for i, phase in enumerate(("R", "W", "B")):
+                R_old = self.total_Z[f"{phase}"]["resistance"].get()
+                R_diff = float(diff[0][f"{phase}"]["R"].get())
+                R_new = R_old + R_diff
+                self.target_entries[f"{phase}"]["R"].set(R_new)
+
+                X_old = self.total_Z[f"{phase}"]["reactance"].get()
+                X_diff = float(diff[0][f"{phase}"]["X"].get())
+                X_new = X_old + X_diff
+                self.target_entries[f"{phase}"]["X"].set(X_new)
+
+                self.frames[simulator].update_difference(phase, R_new, X_new)
+        except:
+            messagebox.showerror("Error", "Please perform prerequisite calculations")
 
     def save_settings(self, settings: dict):
         path = get_config_path()
