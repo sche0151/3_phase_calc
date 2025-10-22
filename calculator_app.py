@@ -258,42 +258,32 @@ class calculator(tk.Frame):
                 Ir_phi = angle_from_pf(float(in_dict["R"][conn]["pf"].get()))
 
                 Ir_angle, Iw_angle, Ib_angle = side_directions_from_lengths(Ir_mag, Iw_mag, Ib_mag, Ir_phi)
-                # print(Ir_angle, Iw_angle, Ib_angle)
 
                 Vr_angle = Ir_angle - Ir_phi
                 Vw_angle = Iw_angle - angle_from_pf(float(in_dict["W"][conn]["pf"].get()))
                 Vb_angle = Ib_angle - angle_from_pf(float(in_dict["B"][conn]["pf"].get()))
-                # print(Vr_angle, Vw_angle, Vb_angle)
 
                 Vr_input = phasor_maker(float(in_dict["R"][conn]["voltage"].get()), 0)
                 Vw_input = phasor_maker(float(in_dict["W"][conn]["voltage"].get()), 120)
                 Vb_input = phasor_maker(float(in_dict["B"][conn]["voltage"].get()), 240)
-                # print(Vr_input, Vw_input, Vb_input)
                 
                 Vrw_mag = abs(-Vr_input + Vw_input)
                 Vwb_mag = abs(-Vw_input + Vb_input)
                 Vbr_mag = abs(-Vb_input + Vr_input)
-                # print(Vrw_mag, Vwb_mag, Vbr_xmag)
 
                 Vr_mag, Vw_mag, Vb_mag = solve_rays_from_triangle(Vwb_mag, Vbr_mag, Vrw_mag, Vr_angle, Vw_angle, Vb_angle)
-                # print(Vr_mag, Vw_mag, Vb_mag)
-                # print(Vr_angle, Vw_angle, Vb_angle)
 
                 Vr = phasor_maker(Vr_mag, Vr_angle)
                 Vw = phasor_maker(Vw_mag, Vw_angle)
                 Vb = phasor_maker(Vb_mag, Vb_angle)
-                # print(Vr, Vw, Vb)
 
                 Ir = phasor_maker(Ir_mag, Ir_angle)
                 Iw = phasor_maker(Iw_mag, Iw_angle)
                 Ib = phasor_maker(Ib_mag, Ib_angle)
-                # print(Ir, Iw, Ib)
 
                 Zr = Vr/Ir
                 Zw = Vw/Iw
                 Zb = Vb/Ib
-                # print(Zr, Zw, Zb)
-
 
                 out_dict[conn]["R"]["R"].set(f"{np.real(Zr)*1000:.4f}")
                 out_dict[conn]["R"]["X"].set(f"{np.imag(-Zr)*1000:.4f}")
@@ -316,8 +306,7 @@ class calculator(tk.Frame):
                 X1 = float(in_dict1[conn][f"{phase}"]["X"].get())
                 X2 = float(in_dict2[conn][f"{phase}"]["X"].get())
                 out_dict[conn][f"{phase}"]["X"].set(f"{np.imag(X2-X1):.4f}")
-                self.difference_entries[conn][f"{phase}"]["X"].set(f"{np.imag(X2-X1):.4f}")
-                print(f"{np.imag(X2-X1):.4f}")    
+                self.difference_entries[conn][f"{phase}"]["X"].set(f"{np.imag(X2-X1):.4f}") 
         
     def validate_angle(self, P):
         if P == "":

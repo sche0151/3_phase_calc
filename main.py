@@ -696,14 +696,14 @@ class App(tk.Tk):
                 R_old = self.total_Z[f"{phase}"]["resistance"].get()
                 R_diff = float(diff[0][f"{phase}"]["R"].get())
                 R_new = R_old + R_diff
-                self.target_entries[f"{phase}"]["R"].set(R_new)
+                self.target_entries[f"{phase}"]["R"].set(round(R_new, 4))
 
                 X_old = self.total_Z[f"{phase}"]["reactance"].get()
                 X_diff = float(diff[0][f"{phase}"]["X"].get())
                 X_new = X_old + X_diff
-                self.target_entries[f"{phase}"]["X"].set(X_new)
+                self.target_entries[f"{phase}"]["X"].set(round(X_new, 4))
 
-                self.frames[simulator].update_difference(phase, R_new, X_new)
+                self.frames[simulator].update_difference(phase, R_old, X_old)
         except:
             messagebox.showerror("Error", "Please perform prerequisite calculations")
 

@@ -446,7 +446,7 @@ class calibrator(tk.Frame):
             except Exception:
                 val = raw_val  # keep as string if not a literal
             target[key] = val
-            self.refresh_tree()
+            self.refresh_tree(self.controller.constants)
             # Expand the parent so the new leaf is visible
             self.tree.item(parent_item, open=True)
 
@@ -472,7 +472,7 @@ class calibrator(tk.Frame):
             except Exception:
                 val = raw_val
             target.insert(insert_at, val)
-            self.refresh_tree()
+            self.refresh_tree(self.controller.constants)
             self.tree.item(parent_item, open=True)
         else:
             messagebox.showerror("Add leaf", "Selected parent is a scalar; pick a dict or list node.")
@@ -508,7 +508,7 @@ class calibrator(tk.Frame):
             else:
                 messagebox.showerror("Delete", "Invalid parent type.")
                 return
-            self.refresh_tree()
+            self.refresh_tree(self.controller.constants)
         except Exception as e:
             messagebox.showerror("Delete", f"Failed: {e}")
 
