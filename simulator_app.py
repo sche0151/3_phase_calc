@@ -1049,12 +1049,26 @@ class RBankFrame(tk.Frame):
         }
         
         self.resistors = self.controller.controller.constants["RBank"]
+        self.resistance = {
+            "R": 0,
+            "W": 0,
+            "B": 0
+        }
+        self.conductance = {
+            "R": 0,
+            "W": 0,
+            "B": 0
+        }
+
+        self.top_frame = tk.Frame(self)
+        self.top_frame.pack(side="top")
+        self.top_frame.grid_columnconfigure((0,1), weight=1)
 
         canvas_frame = tk.Frame(self)
         canvas_frame.pack(side="top", anchor="center")
 
         canvas = tk.Canvas(
-            canvas_frame,
+            self.top_frame,
             width=270,
             height=150,
             relief=tk.SUNKEN,
@@ -1062,8 +1076,14 @@ class RBankFrame(tk.Frame):
             background="white"
         )
         canvas.create_image(0, 0, image=self.bg, anchor="nw")
-        canvas.pack(side="top")
+        canvas.grid(row=0, column=0, padx=(2,2))
         canvas.grid_propagate(False)
+
+        tk.Button(
+            self.top_frame,
+            text="Auto Set",
+            command = lambda : self.calc_settings(old_R=self.controller.controller.total_Z, new_R=self.controller.controller.target_entries)
+        ).grid(row=0, column=1, padx=(2,2))
 
         for i, phase in enumerate(self.resistors):
             controller.sliders[comp].setdefault(phase, {})
@@ -1130,18 +1150,76 @@ class RBankFrame(tk.Frame):
     # Page-level delegated methods (operating against controller storage)
     # ------------------------
     def calc_impedance(self, phase):
-        conductance = 0
+        print("Calc impedance accessed")
+        self.conductance = {
+            "R": 0,
+            "W": 0,
+            "B": 0
+        }
+
         for i, switch in enumerate(self.resistors[f"{phase}"]["switch"]):
             if self.controller.entries["RBank"][phase][f"S-{switch}"].get() == True:
-                conductance = conductance + self.resistors[f"{phase}"]["siemens"][i]
+                self.conductance[f"{phase}"] = self.conductance[f"{phase}"] + self.resistors[f"{phase}"]["G"][i]
         
         try:
-            resistance = (1/conductance)*1000
-            self.controller.output["RBank"][phase]["resistance"].set(f"{resistance:.4f}")
+            self.resistance[f"{phase}"] = (1/self.conductance[f"{phase}"])*1000
+            self.controller.output["RBank"][phase]["resistance"].set(f"{self.resistance[f"{phase}"]:.4f}")
         except:
             self.controller.output["RBank"][phase]["resistance"].set("Open")
         
         self.controller.calc_total_impedance(phase)
+    
+    def calc_settings(self, old_R: dict, new_R: dict):
+        for i, phase in enumerate(("R", "W", "B")):
+            R = old_R[f"{phase}"]["resistance"].get() - self.resistance[f"{phase}"]
+            R_diff = float(new_R[f"{phase}"]["R"].get()) - R
+            if R_diff == 0:
+                return
+            else:
+                G_diff = 1/R_diff      # this is the conductance value
+
+            G_values = self.resistors[f"{phase}"]["G"]
+            Gt = 0
+
+            for k in range(len(G_values), 0, -1):
+                self.controller.entries["RBank"][phase][f"S-{k}"].set(False)
+            
+            G1 = 0
+            G2 = 0
+            boundaries_found = False
+            output = None
+            recipe1 = np.zeros(len(G_values))
+            recipe2 = np.zeros(len(G_values))
+            for k in range(len(G_values), 0, -1):
+                idx = k-1
+                if not boundaries_found:
+                    if G_values[idx] < G_diff:
+                        G1 = G_values[idx-1]
+                        G2 = G_values[idx]
+                        recipe1[idx-1] = 1
+                        recipe2[idx] = 1
+                        boundaries_found == True
+                        return
+                
+                Gt = G2 + G_values[idx]
+                if G2 < G_diff:
+                    G2 = Gt
+                    recipe2[idx] = 1
+                    if abs(G2-G_diff) < abs(G1-G_diff):
+                        output = recipe2
+                    else:
+                        output = recipe1
+                elif G2 > G_diff:
+                    if abs(G2-G_diff) < abs(G1-G_diff):
+                        pass
+
+
+
+
+            
+            self.calc_impedance(phase)
+            # for k in range(len(G_values), 0, -1):
+            #     print(self.controller.entries["RBank"][phase][f"S-{k}"].get())
 
 # ------------------------
 # 76Monel Simulation Page

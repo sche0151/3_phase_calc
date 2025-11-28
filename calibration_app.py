@@ -58,11 +58,11 @@ def validate_constants(data: dict) -> tuple[bool, str]:
         # check Resistor Bank
         for phase in ("R", "W", "B"):
             grp = data["RBank"][phase]
-            for required in ("switch", "R", "siemens"):
+            for required in ("switch", "R", "G"):
                 if required not in grp or not isinstance(grp[required], list):
                     return False, f"RBank.{phase}.{required} must be a list"
             n = len(grp["switch"])
-            if len(grp["R"]) != n or len(grp["siemens"]) != n:
+            if len(grp["R"]) != n or len(grp["G"]) != n:
                 return False, f"RBank.{phase} lists must be equal length"
             
         # check RL76MC
