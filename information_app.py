@@ -17,15 +17,23 @@ class informer(tk.Frame):
         except:
             print("Starting in testing mode")
 
-        self.info_frame = tk.Frame(self)
+        self.infotext = "Author: Shang Chen\nPhone: 0404 605 578\nEmail: shangchen.inbox@gmail.com"
+
+        self.info_frame = tk.LabelFrame(self, text="Information")
         self.info_frame.pack(
             side="top",
-            ipadx=20,
-            ipady=20
+            pady=20
         )
         self.info_frame.rowconfigure((0, 1), weight=1)
         self.info_frame.columnconfigure(0, weight=1)
 
+        self.infotextbox = tk.Text(self.info_frame, wrap="word", width=40, height=6, borderwidth=0)
+        self.infotextbox.insert("1.0", self.infotext)
+        self.infotextbox.config(state=tk.DISABLED)
+        self.infotextbox.pack(
+            padx=10,
+            pady=10
+        )
 
 
 # ------------------------

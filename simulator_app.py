@@ -63,12 +63,14 @@ class simulator(tk.Frame):
 
         # Register pages
         # self.add_page("Component Selection", SelectionFrame)
+        self.add_page("78MC", RL78MCFrame)
         self.add_page("50kA", RL50kAFrame)
         self.add_page("Inductor Cores", ComboFrame)
-        self.add_page("Others", ComboFrame2)
+        self.add_page("Tower", RLTowerFrame)
+        self.add_page("Resistor Bank", RBankFrame)
 
         # Show first page
-        self.show_page("50kA")
+        self.show_page("78MC")
 
     def add_page(self, name, page_class):
         """Add a new simulation page and navigation button"""
@@ -270,7 +272,7 @@ class ComboFrame(tk.Frame):
         RLRedInduct.grid(row=0, column=0)
 
 # ------------------------
-# RBank, Tower, 76MC Page
+# RBank, Tower, 78MC Page
 # ------------------------
 class ComboFrame2(tk.Frame):
     def __init__(self, parent, controller: simulator):
@@ -286,10 +288,10 @@ class ComboFrame2(tk.Frame):
         RLTower = RLTowerFrame(self.containerRLTower, controller)
         RLTower.grid(row=0, column=0)
 
-        self.containerRL76MC = tk.LabelFrame(self, text="76MC")
-        self.containerRL76MC.grid(row=1, column=1, padx=5, pady=(0,5))
-        RL76MC = RL76MCFrame(self.containerRL76MC, controller)
-        RL76MC.grid(row=0, column=0)
+        self.containerRL78MC = tk.LabelFrame(self, text="76MC")
+        self.containerRL78MC.grid(row=1, column=1, padx=5, pady=(0,5))
+        RL78MC = RL78MCFrame(self.containerRL78MC, controller)
+        RL78MC.grid(row=0, column=0)
 
 # ------------------------
 # 50kA Simulation Page
@@ -1061,7 +1063,7 @@ class RBankFrame(tk.Frame):
         }
 
         self.top_frame = tk.Frame(self)
-        self.top_frame.pack(side="top")
+        self.top_frame.pack(side="top", padx=250)
         self.top_frame.grid_columnconfigure((0,1), weight=1)
 
         canvas_frame = tk.Frame(self)
@@ -1222,13 +1224,13 @@ class RBankFrame(tk.Frame):
             #     print(self.controller.entries["RBank"][phase][f"S-{k}"].get())
 
 # ------------------------
-# 76Monel Simulation Page
+# 78Monel Simulation Page
 # ------------------------
-class RL76MCFrame(tk.Frame):
+class RL78MCFrame(tk.Frame):
     def __init__(self, parent, controller: simulator):
         super().__init__(parent)
         self.controller = controller
-        comp = "RL76MC"
+        comp = "RL78MC"
         self.controller.components[comp] = self
 
         # Register storage for this config
@@ -1251,7 +1253,7 @@ class RL76MCFrame(tk.Frame):
         ]
 
         self.body_frame = tk.Frame(self)
-        self.body_frame.pack(side="top", ipadx=5, ipady=5)
+        self.body_frame.pack(side="top", ipadx=5, ipady=5, padx=90)
 
         # Build UI per phase
         for phase in ("R", "W", "B"):
@@ -1407,7 +1409,7 @@ class RL76MCFrame(tk.Frame):
     def calc_impedance(self, phase):
         def read_H(name):
             try:
-                return float(self.controller.entries["RL76MC"][phase][name].get())
+                return float(self.controller.entries["RL78MC"][phase][name].get())
             except Exception:
                 return 0.0
             
@@ -1418,8 +1420,8 @@ class RL76MCFrame(tk.Frame):
         Z = R*W
 
         # set outputs safely
-        rvar = self.controller.output["RL76MC"][phase]["resistance"]
-        xvar = self.controller.output["RL76MC"][phase]["reactance"]
+        rvar = self.controller.output["RL78MC"][phase]["resistance"]
+        xvar = self.controller.output["RL78MC"][phase]["reactance"]
         if rvar is not None and xvar is not None:
             rvar.set(round(np.real(Z), 4))
             xvar.set(round(np.imag(Z), 4))
@@ -1470,7 +1472,7 @@ class RLTowerFrame(tk.Frame):
         }
 
         self.body_frame = tk.Frame(self)
-        self.body_frame.pack(side="top", ipadx=5, ipady=5)
+        self.body_frame.pack(side="top", ipadx=5, ipady=5, padx=60)
 
         # Build UI per phase
         for phase in ("R", "W", "B"):
