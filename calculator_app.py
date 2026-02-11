@@ -305,8 +305,8 @@ class calculator(tk.Frame):
                 
                 X1 = float(in_dict1[conn][f"{phase}"]["X"].get())
                 X2 = float(in_dict2[conn][f"{phase}"]["X"].get())
-                out_dict[conn][f"{phase}"]["X"].set(f"{np.imag(X2-X1):.4f}")
-                self.difference_entries[conn][f"{phase}"]["X"].set(f"{np.imag(X2-X1):.4f}") 
+                out_dict[conn][f"{phase}"]["X"].set(f"{np.real(X2-X1):.4f}")
+                self.difference_entries[conn][f"{phase}"]["X"].set(f"{np.real(X2-X1):.4f}")
         
     def validate_angle(self, P):
         if P == "":

@@ -4,6 +4,8 @@ from PIL import Image, ImageTk
 import sys
 import os
 import numpy as np
+from dataclasses import dataclass
+from typing import Sequence, Optional, List, Tuple
 
 from calculator_app import calculator
 
@@ -1023,6 +1025,12 @@ class RLRedInductFrame(tk.Frame):
 
         self.controller.calc_total_impedance(phase)
 
+@dataclass(frozen=True)
+class Selection:
+    names: List[int]
+    total: float
+    overshoot: float
+
 # ------------------------
 # Resistor Bank Simulation Page
 # ------------------------
@@ -1084,7 +1092,7 @@ class RBankFrame(tk.Frame):
         tk.Button(
             self.top_frame,
             text="Auto Set",
-            command = lambda : self.calc_settings(old_R=self.controller.controller.total_Z, new_R=self.controller.controller.target_entries)
+            command = lambda : self.calc_settings()
         ).grid(row=0, column=1, padx=(2,2))
 
         for i, phase in enumerate(self.resistors):
@@ -1171,55 +1179,51 @@ class RBankFrame(tk.Frame):
         
         self.controller.calc_total_impedance(phase)
     
-    def calc_settings(self, old_R: dict, new_R: dict):
+    def calc_settings(self):
         for i, phase in enumerate(("R", "W", "B")):
-            R = old_R[f"{phase}"]["resistance"].get() - self.resistance[f"{phase}"]
-            R_diff = float(new_R[f"{phase}"]["R"].get()) - R
+
+            R_diff = float(self.controller.controller.difference_entries[f"{phase}"]["R"].get())
+            
+            new_R = self.resistance[f"{phase}"] - R_diff
+
             if R_diff == 0:
                 return
             else:
-                G_diff = 1/R_diff      # this is the conductance value
+                new_G = (1/new_R)*1000      # this is the conductance value
 
             G_values = self.resistors[f"{phase}"]["G"]
-            Gt = 0
+            n = len(G_values)
 
-            for k in range(len(G_values), 0, -1):
+            self.best: Optional[Selection] = None
+
+            for k in range(n, 0, -1):
                 self.controller.entries["RBank"][phase][f"S-{k}"].set(False)
+
+            for mask in range(1 << n):
+                Gt = 0.0
+                chosen = []
+                for index in range(n):
+                    if mask & (1 << index):
+                        Gt += G_values[index]
+                        chosen.append(index)
+
+                overshoot = Gt - new_G
+                cand = Selection(chosen, Gt, overshoot)
+
+                if self.best is None or cand.overshoot < self.best.overshoot:
+                    self.best = cand
+                    print(f"Best overshoot changed to {self.best.overshoot}")
+                    
+            print(self.best.names)
+
+            if self.best is None:
+                messagebox.showerror("Could not find combination"); return
             
-            G1 = 0
-            G2 = 0
-            boundaries_found = False
-            output = None
-            recipe1 = np.zeros(len(G_values))
-            recipe2 = np.zeros(len(G_values))
-            for k in range(len(G_values), 0, -1):
-                idx = k-1
-                if not boundaries_found:
-                    if G_values[idx] < G_diff:
-                        G1 = G_values[idx-1]
-                        G2 = G_values[idx]
-                        recipe1[idx-1] = 1
-                        recipe2[idx] = 1
-                        boundaries_found == True
-                        return
-                
-                Gt = G2 + G_values[idx]
-                if G2 < G_diff:
-                    G2 = Gt
-                    recipe2[idx] = 1
-                    if abs(G2-G_diff) < abs(G1-G_diff):
-                        output = recipe2
-                    else:
-                        output = recipe1
-                elif G2 > G_diff:
-                    if abs(G2-G_diff) < abs(G1-G_diff):
-                        pass
-
-
-
-
+            for j in range(len(self.best.names)):
+                self.controller.entries["RBank"][phase][f"S-{self.best.names[j]}"].set(True)
+                print(self.controller.entries["RBank"][phase][f"S-{k}"])
             
-            self.calc_impedance(phase)
+        self.calc_impedance(phase)
             # for k in range(len(G_values), 0, -1):
             #     print(self.controller.entries["RBank"][phase][f"S-{k}"].get())
 

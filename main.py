@@ -53,7 +53,7 @@ def atomic_write_json(path: Path, data: dict):
 def validate_constants(data: dict) -> tuple[bool, str]:
     try:
         # Basic required groups (adapt to your needs)
-        for k in ["RL50kA", "RL20kA", "RL8kA", "RLRedInduct", "RBank", "RL76MC", "RLTower", "RLWheel"]:
+        for k in ["RL50kA", "RL20kA", "RL8kA", "RLRedInduct", "RBank", "RL78MC", "RLTower", "RLWheel"]:
             if k not in data:
                 return False, f"Missing top-level key: {k}"
 
@@ -107,13 +107,13 @@ def validate_constants(data: dict) -> tuple[bool, str]:
             if len(grp["R"]) != n or len(grp["G"]) != n:
                 return False, f"RBank.{phase} lists must be equal length"
             
-        # check RL76MC
+        # check RL78MC
         for phase in ("R", "W", "B"):
-            for required in ("copper", "monel76"):
+            for required in ("copper", "monel78"):
                 for key in ("R", "X"):
-                    grp = data["RL76MC"][phase][required]
+                    grp = data["RL78MC"][phase][required]
                     if key not in grp or not isinstance(grp[key], (int, float)):
-                        return False, f"RL76MC.{phase}{required}.{key} must be a number"
+                        return False, f"RL78MC.{phase}{required}.{key} must be a number"
                         
         # check RLTower
         for phase in ("R", "W", "B"):
@@ -286,13 +286,13 @@ class App(tk.Tk):
                     "G": [0.12953, 0.20717, 0.32895, 0.64103, 1.02669, 1.97628, 4.31034, 8.40336, 18.1818, 33.3333, 70.4225, 70.922, 70.922, 70.922, 70.922]
                 },
             },
-            "RL76MC": {
+            "RL78MC": {
                 "R": {
                     "copper": {
                         "R": 0,
                         "X": 0
                     },
-                    "monel76": {
+                    "monel78": {
                         "R": 0.135,
                         "X": 0
                     }
@@ -302,7 +302,7 @@ class App(tk.Tk):
                         "R": 0,
                         "X": 0
                     },
-                    "monel76": {
+                    "monel78": {
                         "R": 0.135,
                         "X": 0
                     }
@@ -312,7 +312,7 @@ class App(tk.Tk):
                         "R": 0,
                         "X": 0
                     },
-                    "monel76": {
+                    "monel78": {
                         "R": 0.135,
                         "X": 0
                     }
@@ -567,8 +567,8 @@ class App(tk.Tk):
             for name in sim.sliders["RLTower"][f"{phase}"]:
                 sim.components["RLTower"].controller_update_slider_from_entry("RLTower", phase, name)
             
-            for name in sim.sliders["RL76MC"][f"{phase}"]:
-                sim.components["RL76MC"].controller_update_slider_from_entry("RL76MC", phase, name)
+            for name in sim.sliders["RL78MC"][f"{phase}"]:
+                sim.components["RL78MC"].controller_update_slider_from_entry("RL78MC", phase, name)
 
             sim.components["RL20kA"].update_value_from_scale(
                 sim.entries["RL20kA"][phase]["scalepos"].get(),
@@ -725,6 +725,9 @@ class App(tk.Tk):
                 X_old = self.total_Z[f"{phase}"]["reactance"].get()
                 X_diff = float(diff[0][f"{phase}"]["X"].get())
                 X_new = X_old + X_diff
+                print(X_old)
+                print(X_diff)
+                print(X_new)
                 self.target_entries[f"{phase}"]["X"].set(round(X_new, 4))
 
                 self.frames[simulator].update_difference(phase, R_old, X_old)
