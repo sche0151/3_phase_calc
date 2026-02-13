@@ -482,12 +482,14 @@ class App(tk.Tk):
             return
         
         sim = self.frames[simulator]
+        calc = self.frames[calculator]
 
         output = [
             # self.extract_values(sim.sliders),
             self.extract_values(sim.entries),
             self.extract_values(sim.radio_vars),
-            self.extract_values(sim.enabled)
+            self.extract_values(sim.enabled),
+            self.extract_values(calc.measured_entries)
         ]
 
         with open(file_path, "w") as f:
@@ -505,6 +507,7 @@ class App(tk.Tk):
             return
         
         sim = self.frames[simulator]
+        calc = self.frames[calculator]
 
         try:
             with open(file_path, "r") as f:
@@ -512,6 +515,7 @@ class App(tk.Tk):
             self.restore_values(sim.entries, loaded[0])
             self.restore_values(sim.radio_vars, loaded[1])
             self.restore_values(sim.enabled, loaded[2])
+            self.restore_values(calc.measured_entries, loaded[3])
             self.refresh_all_graphics()
             messagebox.showinfo("Success", f"Loaded config from:\n{file_path}")
         except Exception as e:
@@ -547,6 +551,7 @@ class App(tk.Tk):
                 result[key] = val.get()            # handles tk.StringVar, IntVar, etc.
             else:
                 result[key] = val
+        print(result)
         return result
 
     def restore_values(self, d, data):
@@ -556,6 +561,9 @@ class App(tk.Tk):
                     self.restore_values(d[key], val)
                 elif hasattr(d[key], "set"):
                     d[key].set(val)
+                elif hasattr(d[key], "insert"):
+                    d[key].delete(0, tk.END)
+                    d[key].insert(0, val)
 
     def refresh_all_graphics(self):
         sim = self.frames[simulator]
@@ -725,9 +733,6 @@ class App(tk.Tk):
                 X_old = self.total_Z[f"{phase}"]["reactance"].get()
                 X_diff = float(diff[0][f"{phase}"]["X"].get())
                 X_new = X_old + X_diff
-                print(X_old)
-                print(X_diff)
-                print(X_new)
                 self.target_entries[f"{phase}"]["X"].set(round(X_new, 4))
 
                 self.frames[simulator].update_difference(phase, R_old, X_old)

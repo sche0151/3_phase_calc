@@ -48,6 +48,7 @@ class calculator(tk.Frame):
                 Ein=self.measured_entries,
                 Eout=self.measured_output_entries
             )
+            # print(self.measured_entries)
             self.target_entries[phase] = self.build_phase_pf(
                 parent=self.target_frame,
                 title=f"{phase} phase",
@@ -118,12 +119,12 @@ class calculator(tk.Frame):
         for i, (phase, v_label, i_label) in enumerate(phases):
             for j in range(n_connections):
                 row_idx = j
-                self.measured_entries[f"{phase}"][row_idx]["voltage"].insert(0, "232")
-                self.measured_entries[f"{phase}"][row_idx]["current"].insert(0, "20")
-                self.measured_entries[f"{phase}"][row_idx]["pf"].insert(0, "0.25")
-                self.target_entries[f"{phase}"][row_idx]["voltage"].insert(0, "232")
-                self.target_entries[f"{phase}"][row_idx]["current"].insert(0, "20")
-                self.target_entries[f"{phase}"][row_idx]["pf"].insert(0, "0.25")
+                self.measured_entries[f"{phase}"][f"Connection {row_idx}"]["voltage"].insert(0, "232")
+                self.measured_entries[f"{phase}"][f"Connection {row_idx}"]["current"].insert(0, "20")
+                self.measured_entries[f"{phase}"][f"Connection {row_idx}"]["pf"].insert(0, "0.25")
+                self.target_entries[f"{phase}"][f"Connection {row_idx}"]["voltage"].insert(0, "232")
+                self.target_entries[f"{phase}"][f"Connection {row_idx}"]["current"].insert(0, "20")
+                self.target_entries[f"{phase}"][f"Connection {row_idx}"]["pf"].insert(0, "0.25")
 
     def build_phase_pf(self, parent, title, v_text, i_text, col, n_connections, Ein, Eout):
             # access format:
@@ -133,7 +134,7 @@ class calculator(tk.Frame):
             frame = tk.LabelFrame(parent, text=title)
             frame.grid(row=0, column=col, padx=5, pady=5, sticky="n")
 
-            entries = []
+            entries = {}
 
             # header row
             tk.Label(frame, text=f"{v_text}").grid(row=0, column=1, padx=2, pady=2)
@@ -170,12 +171,11 @@ class calculator(tk.Frame):
                     self.calculate_minimise(Ein, Eout, n_connections)
                 )
 
-                entries.append({
+                entries.setdefault(f"Connection {i}", {
                     "voltage": v_entry,
                     "current": i_entry,
                     "pf": pf_entry,
                 })
-
             return entries
 
     def build_output(self, parent, input, n_connections):
@@ -251,21 +251,21 @@ class calculator(tk.Frame):
         try:
             for conn in range(n_connections):
 
-                Ir_mag = float(in_dict["R"][conn]["current"].get())*self.current_unit
-                Iw_mag = float(in_dict["W"][conn]["current"].get())*self.current_unit
-                Ib_mag = float(in_dict["B"][conn]["current"].get())*self.current_unit
+                Ir_mag = float(in_dict["R"][f"Connection {conn}"]["current"].get())*self.current_unit
+                Iw_mag = float(in_dict["W"][f"Connection {conn}"]["current"].get())*self.current_unit
+                Ib_mag = float(in_dict["B"][f"Connection {conn}"]["current"].get())*self.current_unit
 
-                Ir_phi = angle_from_pf(float(in_dict["R"][conn]["pf"].get()))
+                Ir_phi = angle_from_pf(float(in_dict["R"][f"Connection {conn}"]["pf"].get()))
 
                 Ir_angle, Iw_angle, Ib_angle = side_directions_from_lengths(Ir_mag, Iw_mag, Ib_mag, Ir_phi)
 
                 Vr_angle = Ir_angle - Ir_phi
-                Vw_angle = Iw_angle - angle_from_pf(float(in_dict["W"][conn]["pf"].get()))
-                Vb_angle = Ib_angle - angle_from_pf(float(in_dict["B"][conn]["pf"].get()))
+                Vw_angle = Iw_angle - angle_from_pf(float(in_dict["W"][f"Connection {conn}"]["pf"].get()))
+                Vb_angle = Ib_angle - angle_from_pf(float(in_dict["B"][f"Connection {conn}"]["pf"].get()))
 
-                Vr_input = phasor_maker(float(in_dict["R"][conn]["voltage"].get()), 0)
-                Vw_input = phasor_maker(float(in_dict["W"][conn]["voltage"].get()), 120)
-                Vb_input = phasor_maker(float(in_dict["B"][conn]["voltage"].get()), 240)
+                Vr_input = phasor_maker(float(in_dict["R"][f"Connection {conn}"]["voltage"].get()), 0)
+                Vw_input = phasor_maker(float(in_dict["W"][f"Connection {conn}"]["voltage"].get()), 120)
+                Vb_input = phasor_maker(float(in_dict["B"][f"Connection {conn}"]["voltage"].get()), 240)
                 
                 Vrw_mag = abs(-Vr_input + Vw_input)
                 Vwb_mag = abs(-Vw_input + Vb_input)
