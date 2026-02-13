@@ -113,7 +113,7 @@ class calculator(tk.Frame):
         #     text="Calculate", command=lambda: self.calculate_difference(self.measured_output_entries, self.target_output_entries, self.difference_entries, connections)
         #     ).pack(side="bottom", pady=5)
 
-        self.populate(phases, connections)
+        # self.populate(phases, connections)
 
     def populate(self, phases, n_connections):
         for i, (phase, v_label, i_label) in enumerate(phases):

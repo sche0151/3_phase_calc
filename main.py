@@ -551,7 +551,6 @@ class App(tk.Tk):
                 result[key] = val.get()            # handles tk.StringVar, IntVar, etc.
             else:
                 result[key] = val
-        print(result)
         return result
 
     def restore_values(self, d, data):
