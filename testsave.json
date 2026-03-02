@@ -96,15 +96,15 @@
         "RLTower": {
             "R": {
                 "R1": "2.65",
-                "R2": "2.28"
+                "R2": "2.29"
             },
             "W": {
                 "W1": "2.65",
-                "W2": "2.28"
+                "W2": "2.29"
             },
             "B": {
                 "B1": "2.65",
-                "B2": "2.28"
+                "B2": "2.29"
             }
         },
         "RBank": {
@@ -204,35 +204,35 @@
         "B": "38 M-C"
     },
     {
-        "RL78MC": true,
-        "RL50kA": true,
-        "RL20kA": true,
-        "RL8kA": true,
-        "RLWheel": true,
-        "RLRedInduct": true,
-        "RLTower": true,
+        "RL78MC": false,
+        "RL50kA": false,
+        "RL20kA": false,
+        "RL8kA": false,
+        "RLWheel": false,
+        "RLRedInduct": false,
+        "RLTower": false,
         "RBank": true
     },
     {
         "R": {
             "Connection 0": {
-                "voltage": "23200",
-                "current": "20",
-                "pf": "0.25"
+                "voltage": "232",
+                "current": "0.5",
+                "pf": "1"
             }
         },
         "W": {
             "Connection 0": {
                 "voltage": "232",
-                "current": "20",
-                "pf": "0.25"
+                "current": "0.5",
+                "pf": "1"
             }
         },
         "B": {
             "Connection 0": {
                 "voltage": "232",
-                "current": "20",
-                "pf": "0.25"
+                "current": "0.5",
+                "pf": "1"
             }
         }
     }

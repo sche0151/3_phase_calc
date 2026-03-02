@@ -1189,7 +1189,7 @@ class RBankFrame(tk.Frame):
             if R_diff == 0:
                 return
             else:
-                new_G = (1/new_R)*1000      # this is the conductance value
+                new_G = (1/new_R)      # this is the conductance value
 
             G_values = self.resistors[f"{phase}"]["G"]
             n = len(G_values)
@@ -1205,27 +1205,30 @@ class RBankFrame(tk.Frame):
                 for index in range(n):
                     if mask & (1 << index):
                         Gt += G_values[index]
-                        chosen.append(index)
+                        chosen.append(index+1)
 
-                overshoot = Gt - new_G
+                if Gt == 0:
+                    overshoot = 0 - new_R
+                else:
+                    overshoot = (1/Gt)*1000 - new_R
+
                 cand = Selection(chosen, Gt, overshoot)
+                # print(cand)
 
-                if self.best is None or cand.overshoot < self.best.overshoot:
+                if self.best is None or abs(cand.overshoot) < abs(self.best.overshoot):
                     self.best = cand
                     print(f"Best overshoot changed to {self.best.overshoot}")
                     
-            print(self.best.names)
+            # print(self.best)
 
             if self.best is None:
                 messagebox.showerror("Could not find combination"); return
             
             for j in range(len(self.best.names)):
                 self.controller.entries["RBank"][phase][f"S-{self.best.names[j]}"].set(True)
-                print(self.controller.entries["RBank"][phase][f"S-{k}"])
+                # print(self.controller.entries["RBank"][phase][f"S-{k}"])
             
-        self.calc_impedance(phase)
-            # for k in range(len(G_values), 0, -1):
-            #     print(self.controller.entries["RBank"][phase][f"S-{k}"].get())
+            self.calc_impedance(phase)
 
 # ------------------------
 # 78Monel Simulation Page
