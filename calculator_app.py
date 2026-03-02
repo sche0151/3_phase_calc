@@ -10,15 +10,19 @@ class calculator(tk.Frame):
         self.name = "Impedance Calculator"
         self.controller = controller
 
+        
         # top frame
         self.top_frame = tk.Frame(self)
         self.top_frame.pack(side="top", padx=10, pady=5)
 
         self.measured_frame = tk.LabelFrame(self.top_frame, text="Measured values")
         self.target_frame = tk.LabelFrame(self.top_frame, text="Target values")
+        self.middle_frame = tk.Frame(self.top_frame)
 
         self.measured_frame.pack(side="top", padx=5, pady=5)
         self.target_frame.pack(side="top", padx=5, pady=5)
+        self.middle_frame.pack(side="top")
+
 
         # define phases
         phases = [
@@ -29,6 +33,13 @@ class calculator(tk.Frame):
 
         connections = 1
         self.current_unit = 1000
+                
+        # copydown button
+        self.copydown_button = tk.Button(self.middle_frame, text="Copy downward", command= lambda: self.copydown(phases, connections), width=25)
+        self.copydown_button.grid(row=0, column=1)
+
+        tk.Button(self.middle_frame, text="Copy measured across", command= lambda: self.copyacross(self.measured_entries, connections), width=25).grid(row=0, column=0)
+        tk.Button(self.middle_frame, text="Copy target across", command= lambda: self.copyacross(self.target_entries, connections),width=25).grid(row=0, column=2)
 
         # Dictionaries: {phase: [ {voltage, voltage_angle, current, pf}, ... ]}
         self.measured_entries = {}
@@ -114,6 +125,68 @@ class calculator(tk.Frame):
         #     ).pack(side="bottom", pady=5)
 
         # self.populate(phases, connections)
+
+    def copydown(self, phases, n_connections):
+        for i, (phase, v_label, i_label) in enumerate(phases):
+                for j in range(n_connections):
+                    row_idx = j
+
+                    self.target_entries[f"{phase}"][f"Connection {row_idx}"]["voltage"].delete(0, tk.END)
+                    self.target_entries[f"{phase}"][f"Connection {row_idx}"]["current"].delete(0, tk.END)
+                    self.target_entries[f"{phase}"][f"Connection {row_idx}"]["pf"].delete(0, tk.END)
+
+                    self.target_entries[f"{phase}"][f"Connection {row_idx}"]["voltage"].insert(
+                        0,
+                        str(self.measured_entries[f"{phase}"][f"Connection {row_idx}"]["voltage"].get())
+                        )
+                    
+                    self.target_entries[f"{phase}"][f"Connection {row_idx}"]["current"].insert(
+                        0,
+                        str(self.measured_entries[f"{phase}"][f"Connection {row_idx}"]["current"].get())
+                        )
+                    
+                    self.target_entries[f"{phase}"][f"Connection {row_idx}"]["pf"].insert(
+                        0, str(self.measured_entries[f"{phase}"][f"Connection {row_idx}"]["pf"].get())
+                        )
+                        
+    def copyacross(self, dict, n_connections):
+        for j in range(n_connections):
+            row_idx = j
+
+            dict["W"][f"Connection {row_idx}"]["voltage"].delete(0, tk.END)
+            dict["W"][f"Connection {row_idx}"]["current"].delete(0, tk.END)
+            dict["W"][f"Connection {row_idx}"]["pf"].delete(0, tk.END)
+            dict["B"][f"Connection {row_idx}"]["voltage"].delete(0, tk.END)
+            dict["B"][f"Connection {row_idx}"]["current"].delete(0, tk.END)
+            dict["B"][f"Connection {row_idx}"]["pf"].delete(0, tk.END)
+
+            dict["W"][f"Connection {row_idx}"]["voltage"].insert(
+                0,
+                str(dict["R"][f"Connection {row_idx}"]["voltage"].get())
+                )
+            
+            dict["W"][f"Connection {row_idx}"]["current"].insert(
+                0,
+                str(dict["R"][f"Connection {row_idx}"]["current"].get())
+                )
+            
+            dict["W"][f"Connection {row_idx}"]["pf"].insert(
+                0, str(dict["R"][f"Connection {row_idx}"]["pf"].get())
+                )
+
+            dict["B"][f"Connection {row_idx}"]["voltage"].insert(
+                0,
+                str(dict["R"][f"Connection {row_idx}"]["voltage"].get())
+                )
+            
+            dict["B"][f"Connection {row_idx}"]["current"].insert(
+                0,
+                str(dict["R"][f"Connection {row_idx}"]["current"].get())
+                )
+            
+            dict["B"][f"Connection {row_idx}"]["pf"].insert(
+                0, str(dict["R"][f"Connection {row_idx}"]["pf"].get())
+                )
 
     def populate(self, phases, n_connections):
         for i, (phase, v_label, i_label) in enumerate(phases):
