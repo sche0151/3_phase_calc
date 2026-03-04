@@ -126,7 +126,7 @@ class simulator(tk.Frame):
     # Shared function
     # ------------------------
     def create_enable(self, comp):
-        sel_page = self.controller.impedance_window
+        sel_page = self.controller.impedance_container
         self.enabled.setdefault(comp, {})
         enable_Var = tk.BooleanVar()
         enable_Var.set(True)

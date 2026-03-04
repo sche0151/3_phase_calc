@@ -365,7 +365,7 @@ class App(tk.Tk):
             self.constants = self.default_constants
 
         # --- Floating Impedance Display ---
-        self.impedance_window = self.open_secondary_window()
+        # self.impedance_window = self.open_secondary_window()
 
         # --- Top Menu Bar ---
         self.top_frame = tk.Frame(self, bg="lightgray", relief="raised", bd=2, pady=5)
@@ -383,6 +383,9 @@ class App(tk.Tk):
 
         container.grid_rowconfigure(0, weight=1)
         container.grid_columnconfigure(0, weight=1)
+
+        # impedance frame bottom
+        self.impedance_container = self.fill_impedance_frame(self)
 
         # Initialize all screens
         for F in (calculator, simulator, calibrator, informer):
@@ -436,13 +439,13 @@ class App(tk.Tk):
             yd=0
         )
 
-        center_on_screen(
-            self.impedance_window,
-            self.impedance_window.winfo_reqwidth(),
-            self.impedance_window.winfo_reqheight(),
-            xd=420,
-            yd=0
-        )
+        # center_on_screen(
+        #     self.impedance_window,
+        #     self.impedance_window.winfo_reqwidth(),
+        #     self.impedance_window.winfo_reqheight(),
+        #     xd=420,
+        #     yd=0
+        # )
 
 # ------------------------
 # Functions
@@ -599,35 +602,28 @@ class App(tk.Tk):
 
             sim.components["RBank"].calc_impedance(phase)
 
-    def open_secondary_window(self):
-        win = tk.Toplevel(self)
-        win.title = "Impedance Values"
-        win.transient(self)
+    def fill_impedance_frame(self, parent):
+        win = tk.LabelFrame(parent, text="Impedance Values")
+        win.pack(side="top")
 
-        # “Disable” the Close button: ignore WM_DELETE_WINDOW
-        win.protocol("WM_DELETE_WINDOW", self.destroy)
+        self.body_frame = tk.Frame(self)
+        self.body_frame.grid_rowconfigure(0, weight=5)
+        self.body_frame.grid_columnconfigure(0, weight=5)
+        self.body_frame.pack(ipadx=5, ipady=5)
 
-        # Disable maximize by removing resizing
-        win.resizable(False, False)
+        self.impedance_frame = tk.Frame(self.body_frame)
+        self.impedance_frame.grid(row=0, column=0, ipadx=10, ipady=10)
+        self.impedance_frame.grid_rowconfigure((0,1,2), weight=1)
+        self.impedance_frame.grid_columnconfigure((0,1,2), weight=1)
 
-        win.body_frame = tk.Frame(win)
-        win.body_frame.grid_rowconfigure(0, weight=5)
-        win.body_frame.grid_columnconfigure(0, weight=5)
-        win.body_frame.pack(ipadx=5, ipady=5)
+        self.check_frame = tk.LabelFrame(self.body_frame, text="Enable Components")
+        self.check_frame.grid(row=0, column=1, rowspan=2, padx=5, pady=5)
 
-        win.impedance_frame = tk.Frame(win.body_frame)
-        win.impedance_frame.grid(row=0, column=0, ipadx=10, ipady=10)
-        win.impedance_frame.grid_rowconfigure((0,1,2), weight=1)
-        win.impedance_frame.grid_columnconfigure((0,1,2), weight=1)
-
-        win.check_frame = tk.LabelFrame(win.body_frame, text="Enable Components")
-        win.check_frame.grid(row=0, column=1, rowspan=2, padx=5, pady=5)
-
-        win.button_frame = tk.Frame(win.body_frame)
-        win.button_frame.grid(row=1, column=0, pady=(0,20))
+        self.button_frame = tk.Frame(self.body_frame)
+        self.button_frame.grid(row=1, column=0, pady=(0,20))
 
         tk.Button(
-            win.button_frame, 
+            self.button_frame, 
             text="Calculate Target",
             command=lambda: self.calculate_target(),
             width=16,
@@ -636,28 +632,28 @@ class App(tk.Tk):
 
         # --- impedance values right now ---
         for i, phase in enumerate(("R", "W", "B")):
-            phase_frame = tk.LabelFrame(win.impedance_frame, text=f"{phase} phase")
+            phase_frame = tk.LabelFrame(self.impedance_frame, text=f"{phase} phase")
             phase_frame.grid(row=0, column=i, ipadx=5, ipady=1)
             phase_frame.grid_rowconfigure((0,1,2,3), weight=1)
             phase_frame.grid_columnconfigure((0,1,2,3), weight=1)
 
             tk.Label(phase_frame, text="R (mΩ)").grid(row=0, column=0)
-            win.resistance_display = tk.Entry(
+            self.resistance_display = tk.Entry(
                 phase_frame,
                 textvariable=self.total_Z[f"{phase}"]["resistance"],
                 width=8,
                 state="readonly"
             )
-            win.resistance_display.grid(row=0, column=1)
+            self.resistance_display.grid(row=0, column=1)
 
             tk.Label(phase_frame, text="    X (mΩ)").grid(row=0, column=2)
-            win.reactance_display = tk.Entry(
+            self.reactance_display = tk.Entry(
                 phase_frame,
                 textvariable=self.total_Z[f"{phase}"]["reactance"],
                 width=8,
                 state="readonly"
             )
-            win.reactance_display.grid(row=0, column=3)
+            self.reactance_display.grid(row=0, column=3)
 
         # --- difference in impedance values ---
         for i, phase in enumerate(("R", "W", "B")):
@@ -665,28 +661,28 @@ class App(tk.Tk):
             self.difference_entries[f"{phase}"]["R"] = tk.StringVar()
             self.difference_entries[f"{phase}"]["X"] = tk.StringVar()
         
-            phase_frame = tk.LabelFrame(win.impedance_frame, text=f"{phase} phase diff")
+            phase_frame = tk.LabelFrame(self.impedance_frame, text=f"{phase} phase diff")
             phase_frame.grid(row=1, column=i, ipadx=5, ipady=1)
             phase_frame.grid_rowconfigure((0,1,2,3), weight=1)
             phase_frame.grid_columnconfigure((0,1,2,3), weight=1)
 
             tk.Label(phase_frame, text="R (mΩ)").grid(row=0, column=0)
-            win.resistance_display = tk.Entry(
+            self.resistance_display = tk.Entry(
                 phase_frame,
                 textvariable=self.difference_entries[f"{phase}"]["R"],
                 width=8,
                 state="readonly"
             )
-            win.resistance_display.grid(row=0, column=1)
+            self.resistance_display.grid(row=0, column=1)
 
             tk.Label(phase_frame, text="    X (mΩ)").grid(row=0, column=2)
-            win.reactance_display = tk.Entry(
+            self.reactance_display = tk.Entry(
                 phase_frame,
                 textvariable=self.difference_entries[f"{phase}"]["X"],
                 width=8,
                 state="readonly"
             )
-            win.reactance_display.grid(row=0, column=3)
+            self.reactance_display.grid(row=0, column=3)
 
         # --- target impedance values ---
         for i, phase in enumerate(("R", "W", "B")):
@@ -694,30 +690,30 @@ class App(tk.Tk):
             self.target_entries[f"{phase}"]["R"] = tk.StringVar()
             self.target_entries[f"{phase}"]["X"] = tk.StringVar()
         
-            phase_frame = tk.LabelFrame(win.impedance_frame, text=f"{phase} phase target")
+            phase_frame = tk.LabelFrame(self.impedance_frame, text=f"{phase} phase target")
             phase_frame.grid(row=2, column=i, ipadx=5, ipady=1)
             phase_frame.grid_rowconfigure((0,1,2,3), weight=1)
             phase_frame.grid_columnconfigure((0,1,2,3), weight=1)
 
             tk.Label(phase_frame, text="R (mΩ)").grid(row=0, column=0)
-            win.resistance_display = tk.Entry(
+            self.resistance_display = tk.Entry(
                 phase_frame,
                 textvariable=self.target_entries[f"{phase}"]["R"],
                 width=8,
                 state="readonly"
             )
-            win.resistance_display.grid(row=0, column=1)
+            self.resistance_display.grid(row=0, column=1)
 
             tk.Label(phase_frame, text="    X (mΩ)").grid(row=0, column=2)
-            win.reactance_display = tk.Entry(
+            self.reactance_display = tk.Entry(
                 phase_frame,
                 textvariable=self.target_entries[f"{phase}"]["X"],
                 width=8,
                 state="readonly"
             )
-            win.reactance_display.grid(row=0, column=3)
+            self.reactance_display.grid(row=0, column=3)
         
-        return win
+        return self
 
     def calculate_target(self):
         # calculate target
