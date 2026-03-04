@@ -67,7 +67,11 @@ class simulator(tk.Frame):
         # self.add_page("Component Selection", SelectionFrame)
         self.add_page("78MC", RL78MCFrame)
         self.add_page("50kA", RL50kAFrame)
-        self.add_page("Inductor Cores", ComboFrame)
+        # self.add_page("Inductor Cores", ComboFrame)
+        self.add_page("20kA", RL20kAFrame)
+        self.add_page("8kA", RL8kAFrame)
+        self.add_page("Wheel", RLWheelFrame)
+        self.add_page("Red Inductance", RLRedInductFrame)
         self.add_page("Tower", RLTowerFrame)
         self.add_page("Resistor Bank", RBankFrame)
 
@@ -679,8 +683,8 @@ class RL20kAFrame(tk.Frame):
         
         self.cores = self.controller.controller.constants["RL20kA"]
 
-        canvas_frame = tk.Frame(self)
-        canvas_frame.pack(side="left", anchor="center")
+        canvas_frame = tk.Frame(self, padx=100)
+        canvas_frame.pack(side="top", anchor="center")
 
         canvas = tk.Canvas(canvas_frame, width=200, height=270,
                             relief=tk.SUNKEN, bd=1, background="white")
@@ -804,8 +808,8 @@ class RL8kAFrame(tk.Frame):
         
         self.cores = self.controller.controller.constants["RL8kA"]
 
-        canvas_frame = tk.Frame(self)
-        canvas_frame.pack(side="left", anchor="center")
+        canvas_frame = tk.Frame(self, padx=100)
+        canvas_frame.pack(side="top", anchor="center")
 
         canvas = tk.Canvas(canvas_frame, width=200, height=270,
                             relief=tk.SUNKEN, bd=1, background="white")
@@ -929,8 +933,8 @@ class RLRedInductFrame(tk.Frame):
         
         self.cores = self.controller.controller.constants["RLRedInduct"]
 
-        canvas_frame = tk.Frame(self)
-        canvas_frame.pack(side="left", anchor="center")
+        canvas_frame = tk.Frame(self, padx=100)
+        canvas_frame.pack(side="top", anchor="center")
 
         canvas = tk.Canvas(canvas_frame, width=200, height=270,
                             relief=tk.SUNKEN, bd=1, background="white")
@@ -1071,11 +1075,11 @@ class RBankFrame(tk.Frame):
         }
 
         self.top_frame = tk.Frame(self)
-        self.top_frame.pack(side="top", padx=250)
+        self.top_frame.pack(side="left", padx=(150,0))
         self.top_frame.grid_columnconfigure((0,1), weight=1)
 
-        canvas_frame = tk.Frame(self)
-        canvas_frame.pack(side="top", anchor="center")
+        canvas_frame = tk.Frame(self, padx=0)
+        canvas_frame.pack(side="right", anchor="center")
 
         canvas = tk.Canvas(
             self.top_frame,
@@ -1086,14 +1090,16 @@ class RBankFrame(tk.Frame):
             background="white"
         )
         canvas.create_image(0, 0, image=self.bg, anchor="nw")
-        canvas.grid(row=0, column=0, padx=(2,2))
+        # canvas.grid(row=0, column=0, padx=(2,2))
         canvas.grid_propagate(False)
 
         tk.Button(
             self.top_frame,
             text="Auto Set",
-            command = lambda : self.calc_settings()
-        ).grid(row=0, column=1, padx=(2,2))
+            command = lambda : self.calc_settings(),
+            width=10,
+            height=2
+        ).grid(row=0, column=1, padx=(2,2), pady=20)
 
         for i, phase in enumerate(self.resistors):
             controller.sliders[comp].setdefault(phase, {})
@@ -1130,9 +1136,9 @@ class RBankFrame(tk.Frame):
                     selectcolor=colours[f"{phase}"][0],
                     width=10,
                     height=1,
-                    font=("Courier", 8, "bold")
+                    font=("Courier", 7, "bold")
                 )
-                toggle.pack(side="top", pady=2, ipady=0)
+                toggle.pack(side="top", pady=0, ipady=0)
 
                 var.set(False)
 
@@ -1701,8 +1707,8 @@ class RLWheelFrame(tk.Frame):
 
         self.cores = self.controller.controller.constants["RLWheel"]
 
-        canvas_frame = tk.Frame(self)
-        canvas_frame.pack(side="left", anchor="center")
+        canvas_frame = tk.Frame(self, padx=100)
+        canvas_frame.pack(side="top", anchor="center")
 
         canvas = tk.Canvas(canvas_frame, width=200, height=270,
                             relief=tk.SUNKEN, bd=1, background="white")
