@@ -240,15 +240,15 @@ class calibrator(tk.Frame):
         # ------------
         #   Tree diagram
         # ------------
-        self.treeholder = ttk.Frame(self.body_frame)
-        self.treeholder.pack(fill="both", expand=True)
+        self.treeholder = ttk.Frame(self.body_frame, height=300)
+        self.treeholder.pack(fill="x", expand=False)
         # self.treeholder.pack_propagate(False)
 
         self.tree = ttk.Treeview(
             self.treeholder,
             columns=("value",),
             show="tree headings",
-            height=25
+            height=15
         )
 
         sb_x = ttk.Scrollbar(
@@ -263,7 +263,7 @@ class calibrator(tk.Frame):
         self.tree.column("#0", width=260, minwidth=160, stretch=False)
         self.tree.heading("#0", text="Key / Index", anchor="w")
 
-        # control the Value column; let this one stretch if you like
+        # control the Value column
         self.tree.column("value", width=260, minwidth=160, stretch=True)
         self.tree.heading("value", text="Value", anchor="w")
         self.tree.pack(side="left", fill="both")
