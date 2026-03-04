@@ -378,8 +378,8 @@ class App(tk.Tk):
         self.screen_title.pack(side="right", padx=15)
 
         # Container to hold all frames
-        container = tk.Frame(self)
-        container.pack(fill="both", expand=True)
+        container = tk.Frame(self, relief="sunken", borderwidth=3)
+        container.pack(fill="both", expand=True, padx=10, pady=10)
 
         container.grid_rowconfigure(0, weight=1)
         container.grid_columnconfigure(0, weight=1)

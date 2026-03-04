@@ -177,8 +177,8 @@ class calibrator(tk.Frame):
 
         self.body_frame = tk.Frame(self)
         self.body_frame.pack(
-            pady=(10,30),
-            ipady=30
+            pady=(10,10),
+            ipady=10
         )
 
         self.button_frame = tk.Frame(self.body_frame)
