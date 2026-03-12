@@ -1,0 +1,6 @@
+pyinstaller --noconfirm --clean --onefile --windowed `
+  --name "HP Lab Toolbox" `
+  --icon "icon.jpg" `
+  --add-data "constants.json;." `
+  --add-data "backgrounds;backgrounds" `
+  main.py
