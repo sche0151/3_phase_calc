@@ -521,7 +521,7 @@ class RL50kAFrame(tk.Frame):
         var = self.controller.entries[comp][phase][name]
         try:
             # user's entry is in "height", convert to y
-            new_y1 = int(self.height_to_y(float(var.get())))
+            new_y1 = round(self.height_to_y(float(var.get())))
         except Exception:
             return  # ignore invalid input
 
@@ -545,7 +545,7 @@ class RL50kAFrame(tk.Frame):
             canvas.coords(self.controller.sliders[comp][phase][partner]["id"], px1, new_y1, px2, new_y2)
 
         # set back clamped value (as height)
-        var.set(round(self.y_to_height(int(new_y1)), 2))
+        # var.set(round(self.y_to_height(int(new_y1)), 2))
 
         # recalc impedance
         self.calc_impedance(phase)
@@ -652,7 +652,7 @@ class RL50kAFrame(tk.Frame):
         return 4 - y / 100
 
     def height_to_y(self, height):
-        return 400 - height * 100
+        return (4 - height) * 100
 
 # ------------------------
 # 20kA Simulation Page
@@ -1382,7 +1382,7 @@ class RL78MCFrame(tk.Frame):
         var = self.controller.entries[comp][phase][name]
         try:
             # user's entry is in "height", convert to y
-            new_x1 = int(self.height_to_x(float(var.get())))
+            new_x1 = round(self.height_to_x(float(var.get())))
         except Exception:
             return  # ignore invalid input
 
@@ -1400,7 +1400,7 @@ class RL78MCFrame(tk.Frame):
         canvas.coords(slider["id"], new_x1, y1, new_x2, y2)
 
         # set back clamped value (as height)
-        var.set(round(self.x_to_height(int(new_x1)), 2))
+        # var.set(round(self.x_to_height(int(new_x1)), 2))
 
         # recalc impedance
         self.calc_impedance(phase)
@@ -1602,7 +1602,7 @@ class RLTowerFrame(tk.Frame):
         var = self.controller.entries[comp][phase][name]
         try:
             # user's entry is in "height", convert to y
-            new_y1 = int(self.height_to_y(float(var.get())))
+            new_y1 = round(self.height_to_y(float(var.get())))
         except Exception:
             return  # ignore invalid input
 
@@ -1620,7 +1620,7 @@ class RLTowerFrame(tk.Frame):
         canvas.coords(slider["id"], x1, new_y1, x2, new_y2)
 
         # set back clamped value (as height)
-        var.set(round(self.y_to_height(int(new_y1)), 2))
+        # var.set(round(self.y_to_height(int(new_y1)), 2))
 
         # recalc impedance
         self.calc_impedance(phase)
@@ -1676,7 +1676,7 @@ class RLTowerFrame(tk.Frame):
         return 4.55 - y / 52.75
     
     def height_to_y(self, height):
-        return 240 - height * 52.75
+        return (4.55 - height) * 52.75
 
 # ------------------------
 # Wheel Simulation Page
