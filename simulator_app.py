@@ -545,7 +545,7 @@ class RL50kAFrame(tk.Frame):
             canvas.coords(self.controller.sliders[comp][phase][partner]["id"], px1, new_y1, px2, new_y2)
 
         # set back clamped value (as height)
-        # var.set(round(self.y_to_height(int(new_y1)), 2))
+        var.set(round(self.y_to_height(int(new_y1)), 2))
 
         # recalc impedance
         self.calc_impedance(phase)
@@ -1400,7 +1400,7 @@ class RL78MCFrame(tk.Frame):
         canvas.coords(slider["id"], new_x1, y1, new_x2, y2)
 
         # set back clamped value (as height)
-        # var.set(round(self.x_to_height(int(new_x1)), 2))
+        var.set(round(self.x_to_height(int(new_x1)), 2))
 
         # recalc impedance
         self.calc_impedance(phase)
@@ -1620,7 +1620,7 @@ class RLTowerFrame(tk.Frame):
         canvas.coords(slider["id"], x1, new_y1, x2, new_y2)
 
         # set back clamped value (as height)
-        # var.set(round(self.y_to_height(int(new_y1)), 2))
+        var.set(round(self.y_to_height(int(new_y1)), 2))
 
         # recalc impedance
         self.calc_impedance(phase)
