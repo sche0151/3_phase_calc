@@ -539,7 +539,7 @@ class RL50kAFrame(tk.Frame):
         canvas.coords(slider["id"], x1, new_y1, x2, new_y2)
 
         # set back clamped value (as height)
-        if not (min_y < entered_y1 < max_y):
+        if entered_y1 != new_y1:
             var.set(round(self.y_to_height(int(new_y1)), 2))
 
         # if linked, move partner too
@@ -547,7 +547,7 @@ class RL50kAFrame(tk.Frame):
             partner = self.controller.linked_sliders[name]
             px1, py1, px2, py2 = self.controller.sliders[comp][phase][partner]["pos"]
             canvas.coords(self.controller.sliders[comp][phase][partner]["id"], px1, new_y1, px2, new_y2)
-            self.controller.entries[comp][phase][partner].set(round(self.y_to_height(int(new_y1)), 2))
+            self.controller.entries[comp][phase][partner].set(var.get())
 
         # recalc impedance
         self.calc_impedance(phase)
@@ -1402,7 +1402,7 @@ class RL78MCFrame(tk.Frame):
         canvas.coords(slider["id"], new_x1, y1, new_x2, y2)
 
         # set back clamped value (as height)
-        if not (min_x < entered_x1 < max_x):
+        if entered_x1 != new_x1:
             var.set(round(self.x_to_height(int(new_x1)), 2))
 
         # recalc impedance
@@ -1623,7 +1623,7 @@ class RLTowerFrame(tk.Frame):
         canvas.coords(slider["id"], x1, new_y1, x2, new_y2)
 
         # set back clamped value (as height)
-        if not (min_y < entered_y1 < max_y):
+        if entered_y1 != new_y1:
             var.set(round(self.y_to_height(int(new_y1)), 2))
 
         # recalc impedance
