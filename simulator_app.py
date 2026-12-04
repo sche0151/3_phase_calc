@@ -726,7 +726,7 @@ class RL20kAFrame(tk.Frame):
             )
             scale.grid(row=0, column=0, columnspan=2, pady=5, sticky="s")
 
-            turn_var = tk.IntVar()
+            turn_var = tk.DoubleVar()
             entry = tk.Entry(
                 scale_frame,
                 textvariable=turn_var,
@@ -1195,7 +1195,7 @@ class RBankFrame(tk.Frame):
             new_R = self.resistance[f"{phase}"] - R_diff
 
             if R_diff == 0:
-                return
+                continue
             else:
                 new_G = (1/new_R)      # this is the conductance value
 
