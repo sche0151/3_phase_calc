@@ -521,7 +521,7 @@ class RL50kAFrame(tk.Frame):
         var = self.controller.entries[comp][phase][name]
         try:
             # user's entry is in "height", convert to y
-            new_y1 = round(self.height_to_y(float(var.get())))
+            entered_y1 = round(self.height_to_y(float(var.get())))
         except Exception:
             return  # ignore invalid input
 
@@ -532,20 +532,22 @@ class RL50kAFrame(tk.Frame):
 
         # clamp to yrange
         min_y, max_y = slider["yrange"]
-        new_y1 = max(min_y, min(new_y1, max_y - height))
+        new_y1 = max(min_y, min(entered_y1, max_y - height))
         new_y2 = new_y1 + height
 
         # move this slider
         canvas.coords(slider["id"], x1, new_y1, x2, new_y2)
+
+        # set back clamped value (as height)
+        if not (min_y < entered_y1 < max_y):
+            var.set(round(self.y_to_height(int(new_y1)), 2))
 
         # if linked, move partner too
         if name in self.controller.linked_sliders:
             partner = self.controller.linked_sliders[name]
             px1, py1, px2, py2 = self.controller.sliders[comp][phase][partner]["pos"]
             canvas.coords(self.controller.sliders[comp][phase][partner]["id"], px1, new_y1, px2, new_y2)
-
-        # set back clamped value (as height)
-        var.set(round(self.y_to_height(int(new_y1)), 2))
+            self.controller.entries[comp][phase][partner].set(round(self.y_to_height(int(new_y1)), 2))
 
         # recalc impedance
         self.calc_impedance(phase)
@@ -1382,7 +1384,7 @@ class RL78MCFrame(tk.Frame):
         var = self.controller.entries[comp][phase][name]
         try:
             # user's entry is in "height", convert to y
-            new_x1 = round(self.height_to_x(float(var.get())))
+            entered_x1 = round(self.height_to_x(float(var.get())))
         except Exception:
             return  # ignore invalid input
 
@@ -1391,16 +1393,17 @@ class RL78MCFrame(tk.Frame):
         x1, y1, x2, y2 = canvas.coords(slider["id"])
         width = x2 - x1
 
-        # clamp to yrange
+        # clamp to xrange
         min_x, max_x = slider["xrange"]
-        new_x1 = max(min_x, min(new_x1, max_x - width))
+        new_x1 = max(min_x, min(entered_x1, max_x - width))
         new_x2 = new_x1 + width
 
         # move this slider
         canvas.coords(slider["id"], new_x1, y1, new_x2, y2)
 
         # set back clamped value (as height)
-        var.set(round(self.x_to_height(int(new_x1)), 2))
+        if not (min_x < entered_x1 < max_x):
+            var.set(round(self.x_to_height(int(new_x1)), 2))
 
         # recalc impedance
         self.calc_impedance(phase)
@@ -1602,7 +1605,7 @@ class RLTowerFrame(tk.Frame):
         var = self.controller.entries[comp][phase][name]
         try:
             # user's entry is in "height", convert to y
-            new_y1 = round(self.height_to_y(float(var.get())))
+            entered_y1 = round(self.height_to_y(float(var.get())))
         except Exception:
             return  # ignore invalid input
 
@@ -1613,14 +1616,15 @@ class RLTowerFrame(tk.Frame):
 
         # clamp to yrange
         min_y, max_y = slider["yrange"]
-        new_y1 = max(min_y, min(new_y1, max_y - height))
+        new_y1 = max(min_y, min(entered_y1, max_y - height))
         new_y2 = new_y1 + height
 
         # move this slider
         canvas.coords(slider["id"], x1, new_y1, x2, new_y2)
 
         # set back clamped value (as height)
-        var.set(round(self.y_to_height(int(new_y1)), 2))
+        if not (min_y < entered_y1 < max_y):
+            var.set(round(self.y_to_height(int(new_y1)), 2))
 
         # recalc impedance
         self.calc_impedance(phase)
